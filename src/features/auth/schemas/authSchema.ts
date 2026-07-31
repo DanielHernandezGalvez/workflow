@@ -12,4 +12,9 @@ export const SignUpSchema = BaseAuthSchema.pick({
     email: true,
     password: true,
     passwordConfirmation: true
-})
+}).refine((data) => 
+    data.password === data.passwordConfirmation, {
+        error: "los passwords no son iguales",
+        path: ['passwordConfirmation']
+    }
+)
