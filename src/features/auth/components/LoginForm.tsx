@@ -1,6 +1,6 @@
 "use client"
 
-import { Form, FormInput, FormLabel, FormSubmit } from "@/src/shared/components/forms"
+import { Form, FormInput, FormLabel, FormSubmit } from "@/shared/components/forms"
 
 
 export default function LoginForm() {

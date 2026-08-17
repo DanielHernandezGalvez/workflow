@@ -1,24 +1,25 @@
-import { Metadata } from "next";
-import Heading from "@/components/typography/Heading";
-import { generatePAgeTitle } from "@/src/shared/utils/Metadata";
-import LoginForm from "@/src/features/auth/components/LoginForm";
-import Link from "next/link";
+"use client";
 
-export const metadata: Metadata = {
-  title: generatePAgeTitle("Iniciar Sesión")
-}
+import React from "react";
+import { AuthForm } from "@/shared/components/auth/AuthForm";
 
 export default function LoginPage() {
   return (
-    <>
-      <Heading level={1}>Iniciar Sesión</Heading>
+    <div className="min-h-screen bg-blue-50 flex items-center justify-center px-4">
+      <div className="w-full max-w-md">
+        <div className="bg-white rounded-lg shadow-lg p-8">
+          <h1 className="text-3xl font-bold text-center mb-2">Workflow</h1>
+          <p className="text-center text-gray-600 mb-8">Gestión de tareas inteligente</p>
 
-      <LoginForm />
+          <AuthForm isLogin={true} />
 
-      <nav className="mt-20 flex justify-between">
-        <Link href={'/auth/create-account'} className="font-bold">Crear Cuenta</Link>
-        <Link href={'/auth/forgot-password'} className="font-bold">Olvidé mi contraseña</Link>
-      </nav>
-    </>
-  )
+          <div className="mt-6 pt-6 border-t">
+            <p className="text-xs text-center text-gray-500">
+              Al iniciar sesión, aceptas nuestros términos de servicio
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }

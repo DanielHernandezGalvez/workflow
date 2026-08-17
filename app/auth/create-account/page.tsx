@@ -1,7 +1,7 @@
-import Heading from "@/src/shared/components/typography/Heading";
+import Heading from "@/shared/components/typography/Heading";
 import { Metadata } from "next";
-import { generatePAgeTitle } from "@/src/shared/utils/Metadata";
-import RegisterForm from "@/src/features/auth/components/RegisterForm";
+import { generatePAgeTitle } from "@/shared/utils/Metadata";
+import RegisterForm from "@/features/auth/components/RegisterForm";
 import Link from "next/link";
 
 export const metadata: Metadata = {
