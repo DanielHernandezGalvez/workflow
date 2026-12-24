@@ -11,7 +11,7 @@ export default function NuevoClientePage() {
         <ActionForm
           action={createClientAction}
           successMessage="Expediente creado."
-          className="card space-y-3"
+          className="card space-y-4"
           skeletonRows={8}
           resetOnSuccess={false}
         >

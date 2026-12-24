@@ -61,11 +61,26 @@ button {
 
 .field {
   width: 100%;
+  min-height: 48px;
   border: 1px solid var(--line);
   background: var(--card-strong);
   color: var(--foreground);
   border-radius: 16px;
-  padding: 0.85rem 0.95rem;
+  padding: 0.9rem 1rem;
+}
+
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239aa3ad' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem;
+  padding-right: 2.75rem;
+}
+
+input[type="date"].field,
+input[type="datetime-local"].field {
+  padding-right: 1rem;
 }
 
 .field::placeholder {
@@ -103,7 +118,13 @@ button {
   background: var(--card);
   border: 1px solid transparent;
   border-radius: 24px;
-  padding: 1rem;
+  padding: 1.15rem;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
 }
 
 .chip {

@@ -19,12 +19,12 @@ export default async function BandejaPage() {
           <p className="card text-sm text-muted">La bandeja está vacía.</p>
         ) : (
           items.map((item) => (
-            <article key={item.id} className="card space-y-3">
+            <article key={item.id} className="card space-y-4">
               <p>{item.body}</p>
               <ActionForm
                 action={resolveInboxAction}
                 successMessage="Bandeja actualizada."
-                className="space-y-2"
+                className="space-y-4"
                 skeletonRows={2}
                 resetOnSuccess={false}
               >
@@ -37,7 +37,7 @@ export default async function BandejaPage() {
                     </option>
                   ))}
                 </select>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-3">
                   <SubmitButton className="btn btn-primary" name="mode" value="tarea">
                     Hacer tarea
                   </SubmitButton>

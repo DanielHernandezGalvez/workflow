@@ -55,23 +55,40 @@ export function ActionForm({
   }
 
   return (
-    <form ref={formRef} action={onAction} className={className}>
-      <PendingGate rows={skeletonRows}>{children}</PendingGate>
+    <form
+      ref={formRef}
+      action={onAction}
+      className={className?.includes("card") ? "card" : undefined}
+    >
+      <PendingGate rows={skeletonRows} layoutClassName={layoutClassName(className)}>
+        {children}
+      </PendingGate>
     </form>
   );
 }
 
+function layoutClassName(className?: string) {
+  if (!className) return "stack";
+  const layout = className
+    .split(" ")
+    .filter((token) => token && token !== "card")
+    .join(" ");
+  return layout || "stack";
+}
+
 function PendingGate({
   rows,
+  layoutClassName,
   children,
 }: {
   rows: number;
+  layoutClassName: string;
   children: React.ReactNode;
 }) {
   const { pending } = useFormStatus();
   return (
     <>
-      <div className={pending ? "hidden" : undefined}>{children}</div>
+      <div className={pending ? "hidden" : layoutClassName}>{children}</div>
       {pending ? <FormSkeleton rows={rows} /> : null}
     </>
   );

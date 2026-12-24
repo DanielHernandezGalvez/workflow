@@ -45,7 +45,7 @@ export default async function FechasPage() {
         <ActionForm
           action={createDateAction}
           successMessage="Fecha guardada."
-          className="card space-y-3"
+          className="card space-y-4"
           skeletonRows={5}
         >
           <h2 className="font-semibold">Nueva fecha</h2>

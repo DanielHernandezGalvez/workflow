@@ -125,7 +125,7 @@ export default async function ProductividadPage({
     <>
       <AppHeader title="Productividad" />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
-        <form className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <form className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <select className="field" name="rango" defaultValue={rango}>
             <option value="mes">Mes</option>
             <option value="trimestre">Trimestre</option>

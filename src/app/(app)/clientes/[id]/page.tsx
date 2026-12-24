@@ -120,7 +120,7 @@ export default async function ClienteFichaPage({
             <ActionForm
               action={updateClientAction}
               successMessage="Ficha actualizada."
-              className="card space-y-3"
+              className="card space-y-4"
               skeletonRows={7}
               resetOnSuccess={false}
             >
@@ -170,7 +170,7 @@ export default async function ClienteFichaPage({
             <ActionForm
               action={createProjectAction}
               successMessage="Proyecto agregado."
-              className="card space-y-3"
+              className="card space-y-4"
               skeletonRows={3}
             >
               <h2 className="font-semibold">Otro proyecto</h2>
@@ -202,13 +202,13 @@ export default async function ClienteFichaPage({
 
         {tab === "accesos" ? (
           <>
-            <section className="card space-y-3">
+            <section className="card space-y-4">
               <h2 className="font-semibold">Bóveda</h2>
               {!vaultProfile ? (
                 <ActionForm
                   action={setupVaultAction}
                   successMessage="Bóveda lista."
-                  className="space-y-2"
+                  className="space-y-4"
                   skeletonRows={2}
                 >
                   <input className="field" name="passphrase" type="password" placeholder="Crea tu frase de bóveda" required />
@@ -228,7 +228,7 @@ export default async function ClienteFichaPage({
                 <ActionForm
                   action={unlockVaultAction}
                   successMessage="Bóveda desbloqueada."
-                  className="space-y-2"
+                  className="space-y-4"
                   skeletonRows={2}
                 >
                   <input className="field" name="passphrase" type="password" placeholder="Frase de bóveda" required />
@@ -250,7 +250,7 @@ export default async function ClienteFichaPage({
               <ActionForm
                 action={createCredentialAction}
                 successMessage="Acceso guardado y cifrado."
-                className="card space-y-3"
+                className="card space-y-4"
                 skeletonRows={6}
               >
                 <h2 className="font-semibold">Nuevo acceso</h2>
@@ -292,7 +292,7 @@ export default async function ClienteFichaPage({
             <ActionForm
               action={createResourceAction}
               successMessage="Recurso guardado."
-              className="card space-y-3"
+              className="card space-y-4"
               skeletonRows={4}
             >
               <input type="hidden" name="clientId" value={client.id} />
@@ -337,7 +337,7 @@ export default async function ClienteFichaPage({
             <ActionForm
               action={createMeetingAction}
               successMessage="Junta guardada."
-              className="card space-y-3"
+              className="card space-y-4"
               skeletonRows={6}
             >
               <input type="hidden" name="clientId" value={client.id} />
@@ -363,7 +363,7 @@ export default async function ClienteFichaPage({
             <ActionForm
               action={createTaskAction}
               successMessage="Tarea creada."
-              className="card space-y-3"
+              className="card space-y-4"
               skeletonRows={5}
             >
               <input type="hidden" name="clientId" value={client.id} />
@@ -383,7 +383,7 @@ export default async function ClienteFichaPage({
             <ActionForm
               action={createDateAction}
               successMessage="Fecha guardada."
-              className="card space-y-3"
+              className="card space-y-4"
               skeletonRows={4}
             >
               <h2 className="font-semibold">Nueva fecha</h2>
@@ -426,7 +426,7 @@ async function ProjectCard({
   const running = timerProjectId === project.id;
 
   return (
-    <section className="card space-y-3">
+    <section className="card space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-semibold">{project.name}</h2>
@@ -458,7 +458,7 @@ async function ProjectCard({
       <ActionForm
         action={updateProjectAction}
         successMessage="Proyecto actualizado."
-        className="space-y-2"
+        className="space-y-4"
         skeletonRows={8}
         resetOnSuccess={false}
       >
@@ -522,7 +522,7 @@ async function ProjectCard({
       <ActionForm
         action={addManualTimeAction}
         successMessage="Horas registradas."
-        className="grid grid-cols-3 gap-2"
+        className="grid grid-cols-3 gap-3"
         skeletonRows={1}
       >
         <input type="hidden" name="projectId" value={project.id} />

@@ -33,8 +33,8 @@ export default function SignUpPage() {
     <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4">
       <p className="text-xs uppercase tracking-[0.18em] text-muted">Wolf 360</p>
       <h1 className="mt-2 text-3xl font-semibold">Crear tu acceso</h1>
-      <form action={onSubmit} className="card mt-6 space-y-3">
-        <div className={pending ? "hidden" : "space-y-3"}>
+      <form action={onSubmit} className="card mt-6 space-y-4">
+        <div className={pending ? "hidden" : "space-y-4"}>
           <input className="field" name="name" placeholder="Tu nombre" required />
           <input className="field" name="email" type="email" placeholder="Correo" required />
           <input

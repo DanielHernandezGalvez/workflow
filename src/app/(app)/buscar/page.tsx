@@ -18,7 +18,7 @@ export default async function BuscarPage({
     <>
       <AppHeader title="Buscar" />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
-        <form className="flex gap-2">
+        <form className="flex gap-3">
           <input className="field" name="q" defaultValue={q} placeholder="Cliente, dominio, URL o nota" />
           <button className="btn btn-primary" type="submit">
             Ir

@@ -28,7 +28,7 @@ export default async function MatrizPage() {
         <ActionForm
           action={createTaskAction}
           successMessage="Tarea creada."
-          className="card space-y-3"
+          className="card space-y-4"
           skeletonRows={3}
         >
           <input className="field" name="title" placeholder="Nueva tarea" required />
@@ -82,7 +82,7 @@ export default async function MatrizPage() {
                         <SubmitButton className="btn btn-ghost px-3">✓</SubmitButton>
                       </ActionForm>
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
+                    <div className="grid grid-cols-2 gap-3">
                       {QUADRANTS.map((target) => (
                         <ActionForm
                           key={target.title}
