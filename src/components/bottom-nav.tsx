@@ -15,8 +15,8 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card/95 backdrop-blur">
-      <ul className="mx-auto grid max-w-xl grid-cols-5 px-2 py-2">
+    <nav className="fixed inset-x-0 bottom-0 z-20 px-3 pb-3">
+      <ul className="mx-auto grid max-w-xl grid-cols-5 rounded-[28px] bg-card px-2 py-2">
         {items.map((item) => {
           const active =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -24,8 +24,8 @@ export function BottomNav() {
             <li key={item.href}>
               <Link
                 href={item.href}
-                className={`flex min-h-12 items-center justify-center rounded-2xl text-sm font-semibold ${
-                  active ? "bg-accent-soft text-accent" : "text-muted"
+                className={`flex min-h-12 items-center justify-center rounded-full text-sm font-semibold ${
+                  active ? "bg-accent text-[#08343c]" : "text-muted"
                 }`}
               >
                 {item.label}

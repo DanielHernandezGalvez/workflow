@@ -1,4 +1,5 @@
 import { resolveInboxAction } from "@/app/actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AppHeader } from "@/components/app-header";
 import { getClients, getInbox } from "@/lib/queries";
 import { requireSession } from "@/lib/session";
@@ -20,7 +21,13 @@ export default async function BandejaPage() {
           items.map((item) => (
             <article key={item.id} className="card space-y-3">
               <p>{item.body}</p>
-              <form action={resolveInboxAction} className="space-y-2">
+              <ActionForm
+                action={resolveInboxAction}
+                successMessage="Bandeja actualizada."
+                className="space-y-2"
+                skeletonRows={2}
+                resetOnSuccess={false}
+              >
                 <input type="hidden" name="id" value={item.id} />
                 <select className="field" name="clientId" defaultValue="">
                   <option value="">Sin cliente</option>
@@ -31,14 +38,14 @@ export default async function BandejaPage() {
                   ))}
                 </select>
                 <div className="grid grid-cols-2 gap-2">
-                  <button className="btn btn-primary" name="mode" value="tarea" type="submit">
+                  <SubmitButton className="btn btn-primary" name="mode" value="tarea">
                     Hacer tarea
-                  </button>
-                  <button className="btn btn-ghost" name="mode" value="cerrar" type="submit">
+                  </SubmitButton>
+                  <SubmitButton className="btn btn-ghost" name="mode" value="cerrar">
                     Archivar
-                  </button>
+                  </SubmitButton>
                 </div>
-              </form>
+              </ActionForm>
             </article>
           ))
         )}

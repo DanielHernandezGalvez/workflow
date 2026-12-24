@@ -13,6 +13,7 @@ import {
 } from "@/lib/queries";
 import { requireSession } from "@/lib/session";
 import { stopTimerAction, toggleTaskAction } from "@/app/actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 
 export default async function HoyPage() {
   const session = await requireSession();
@@ -56,11 +57,14 @@ export default async function HoyPage() {
               <p className="text-xs uppercase tracking-wide text-muted">Timer activo</p>
               <p className="font-semibold">{timerProject?.name ?? "Proyecto"}</p>
             </div>
-            <form action={stopTimerAction}>
-              <button className="btn btn-primary" type="submit">
-                Detener
-              </button>
-            </form>
+            <ActionForm
+              action={stopTimerAction}
+              successMessage="Timer detenido."
+              skeletonRows={1}
+              resetOnSuccess={false}
+            >
+              <SubmitButton className="btn btn-primary">Detener</SubmitButton>
+            </ActionForm>
           </section>
         ) : null}
 
@@ -101,18 +105,23 @@ export default async function HoyPage() {
             <p className="card text-sm text-muted">No hay urgencias abiertas.</p>
           ) : (
             nowTasks.map((task) => (
-              <form key={task.id} action={toggleTaskAction} className="card flex gap-3">
+              <ActionForm
+                key={task.id}
+                action={toggleTaskAction}
+                successMessage="Tarea actualizada."
+                className="card flex gap-3"
+                skeletonRows={1}
+                resetOnSuccess={false}
+              >
                 <input type="hidden" name="id" value={task.id} />
-                <button className="btn btn-ghost px-3" type="submit">
-                  ✓
-                </button>
+                <SubmitButton className="btn btn-ghost px-3">✓</SubmitButton>
                 <div>
                   <p className="font-semibold">{task.title}</p>
                   {task.dueAt ? (
                     <p className="text-sm text-muted">{formatDate(task.dueAt)}</p>
                   ) : null}
                 </div>
-              </form>
+              </ActionForm>
             ))
           )}
         </section>

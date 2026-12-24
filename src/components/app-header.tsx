@@ -2,15 +2,15 @@ import Link from "next/link";
 
 export function AppHeader({ title }: { title: string }) {
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-background/90 px-4 py-3 backdrop-blur">
+    <header className="sticky top-0 z-10 bg-background/95 px-4 py-4">
       <div className="mx-auto flex max-w-xl items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs uppercase tracking-[0.18em] text-muted">
+          <p className="text-xs uppercase tracking-[0.18em] text-accent">
             Selftrack
           </p>
           <h1 className="truncate text-xl font-semibold">{title}</h1>
         </div>
-        <Link href="/buscar" className="btn btn-ghost px-3 text-sm">
+        <Link href="/buscar" className="btn btn-ghost px-4 text-sm">
           Buscar
         </Link>
       </div>

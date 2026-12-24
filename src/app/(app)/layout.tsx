@@ -5,7 +5,7 @@ export const instant = false;
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-full pb-24">
+    <div className="min-h-full pb-32">
       {children}
       <Suspense fallback={null}>
         <BottomNav />

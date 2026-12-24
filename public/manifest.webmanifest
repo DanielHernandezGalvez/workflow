@@ -4,7 +4,7 @@
   "description": "Sistema de trabajo para Wolf Marketing 360",
   "start_url": "/hoy",
   "display": "standalone",
-  "background_color": "#f3efe6",
-  "theme_color": "#b4532a",
+  "background_color": "#2a3038",
+  "theme_color": "#2fd0ea",
   "lang": "es"
 }

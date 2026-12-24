@@ -1,4 +1,5 @@
 import { createTaskAction, toggleTaskAction, updateTaskQuadrantAction } from "@/app/actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AppHeader } from "@/components/app-header";
 import { getClients, getTasks } from "@/lib/queries";
 import { requireSession } from "@/lib/session";
@@ -24,7 +25,12 @@ export default async function MatrizPage() {
     <>
       <AppHeader title="Matriz" />
       <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 py-4">
-        <form action={createTaskAction} className="card space-y-3">
+        <ActionForm
+          action={createTaskAction}
+          successMessage="Tarea creada."
+          className="card space-y-3"
+          skeletonRows={3}
+        >
           <input className="field" name="title" placeholder="Nueva tarea" required />
           <select className="field" name="clientId" defaultValue="">
             <option value="">Sin cliente</option>
@@ -42,10 +48,8 @@ export default async function MatrizPage() {
               <input type="checkbox" name="important" defaultChecked /> Importante
             </label>
           </div>
-          <button className="btn btn-primary w-full" type="submit">
-            Agregar
-          </button>
-        </form>
+          <SubmitButton>Agregar</SubmitButton>
+        </ActionForm>
 
         {QUADRANTS.map((quadrant) => {
           const items = open.filter(
@@ -68,16 +72,25 @@ export default async function MatrizPage() {
                           {clientName(task.clientId) ?? "Sin cliente"}
                         </p>
                       </div>
-                      <form action={toggleTaskAction}>
+                      <ActionForm
+                        action={toggleTaskAction}
+                        successMessage="Tarea completada."
+                        skeletonRows={1}
+                        resetOnSuccess={false}
+                      >
                         <input type="hidden" name="id" value={task.id} />
-                        <button className="btn btn-ghost px-3" type="submit">
-                          ✓
-                        </button>
-                      </form>
+                        <SubmitButton className="btn btn-ghost px-3">✓</SubmitButton>
+                      </ActionForm>
                     </div>
                     <div className="grid grid-cols-2 gap-2">
                       {QUADRANTS.map((target) => (
-                        <form key={target.title} action={updateTaskQuadrantAction}>
+                        <ActionForm
+                          key={target.title}
+                          action={updateTaskQuadrantAction}
+                          successMessage="Tarea movida de cuadrante."
+                          skeletonRows={1}
+                          resetOnSuccess={false}
+                        >
                           <input type="hidden" name="id" value={task.id} />
                           <input type="hidden" name="urgent" value={String(target.urgent)} />
                           <input
@@ -85,10 +98,10 @@ export default async function MatrizPage() {
                             name="important"
                             value={String(target.important)}
                           />
-                          <button className="btn btn-ghost w-full text-xs" type="submit">
+                          <SubmitButton className="btn btn-ghost w-full text-xs">
                             {target.title}
-                          </button>
-                        </form>
+                          </SubmitButton>
+                        </ActionForm>
                       ))}
                     </div>
                   </article>

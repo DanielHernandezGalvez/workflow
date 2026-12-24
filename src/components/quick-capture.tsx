@@ -1,21 +1,30 @@
 import { createInboxAction, createTaskAction } from "@/app/actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 
 export function QuickCapture() {
   return (
     <section className="card space-y-3">
       <h2 className="font-semibold">Captura rápida</h2>
-      <form action={createInboxAction} className="flex gap-2">
+      <ActionForm
+        action={createInboxAction}
+        successMessage="Guardado en la bandeja."
+        className="flex gap-2"
+        skeletonRows={1}
+      >
         <input
           className="field"
           name="body"
           placeholder="Lo que llegó por WhatsApp..."
           required
         />
-        <button className="btn btn-primary shrink-0" type="submit">
-          Guardar
-        </button>
-      </form>
-      <form action={createTaskAction} className="flex gap-2">
+        <SubmitButton className="btn btn-primary shrink-0">Guardar</SubmitButton>
+      </ActionForm>
+      <ActionForm
+        action={createTaskAction}
+        successMessage="Tarea creada."
+        className="flex gap-2"
+        skeletonRows={1}
+      >
         <input
           className="field"
           name="title"
@@ -23,10 +32,8 @@ export function QuickCapture() {
           required
         />
         <input type="hidden" name="important" value="true" />
-        <button className="btn btn-ghost shrink-0" type="submit">
-          Tarea
-        </button>
-      </form>
+        <SubmitButton className="btn btn-ghost shrink-0">Tarea</SubmitButton>
+      </ActionForm>
     </section>
   );
 }

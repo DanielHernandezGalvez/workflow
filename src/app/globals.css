@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f3efe6;
-  --foreground: #1d1914;
-  --card: #fffdf8;
-  --muted: #6f675c;
-  --line: #e2d9c8;
-  --accent: #b4532a;
-  --accent-soft: #f3ddd0;
-  --ok: #2f6b4f;
-  --warn: #9a3412;
+  --background: #2a3038;
+  --foreground: #f3f6f8;
+  --card: #323942;
+  --card-strong: #272d35;
+  --muted: #9aa3ad;
+  --line: #3d4651;
+  --accent: #2fd0ea;
+  --accent-soft: #1d3d46;
+  --accent-ink: #08343c;
+  --ok: #5dcea0;
+  --warn: #7ad7ea;
+  --danger: #ff8b8b;
 }
 
 @theme inline {
@@ -35,6 +38,10 @@ body {
   min-height: 100%;
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -55,9 +62,19 @@ button {
 .field {
   width: 100%;
   border: 1px solid var(--line);
-  background: white;
-  border-radius: 14px;
-  padding: 0.8rem 0.9rem;
+  background: var(--card-strong);
+  color: var(--foreground);
+  border-radius: 16px;
+  padding: 0.85rem 0.95rem;
+}
+
+.field::placeholder {
+  color: #7f8994;
+}
+
+.field:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 .btn {
@@ -66,24 +83,66 @@ button {
   justify-content: center;
   gap: 0.4rem;
   min-height: 44px;
-  border-radius: 14px;
-  padding: 0.7rem 1rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.05rem;
   font-weight: 600;
 }
 
 .btn-primary {
   background: var(--accent);
-  color: white;
+  color: var(--accent-ink);
 }
 
 .btn-ghost {
-  background: white;
+  background: var(--card-strong);
   border: 1px solid var(--line);
+  color: var(--foreground);
 }
 
 .card {
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  border: 1px solid transparent;
+  border-radius: 24px;
   padding: 1rem;
+}
+
+.chip {
+  border: 1px solid var(--line);
+  background: var(--card-strong);
+  border-radius: 999px;
+  padding: 0.35rem 0.8rem;
+}
+
+.skeleton {
+  background: #3a424c;
+  animation: skeleton-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.toast {
+  pointer-events: auto;
+  width: min(100%, 28rem);
+  border-radius: 999px;
+  padding: 0.8rem 1rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.toast-success {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.toast-error {
+  background: #4a2a2e;
+  color: #ffd5d5;
 }

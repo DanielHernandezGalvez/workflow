@@ -31,47 +31,77 @@ export function ProductivityCharts({
     <div className="space-y-4">
       <ChartCard title="Proyectos entregados por mes">
         <BarChart data={deliveredByMonth}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="label" />
-          <YAxis allowDecimals={false} />
-          <Tooltip />
-          <Bar dataKey="value" fill="#b4532a" radius={8} />
+          <CartesianGrid stroke="#3d4651" strokeDasharray="3 3" />
+          <XAxis dataKey="label" stroke="#9aa3ad" />
+          <YAxis allowDecimals={false} stroke="#9aa3ad" />
+          <Tooltip
+            contentStyle={{
+              background: "#272d35",
+              border: "1px solid #3d4651",
+              borderRadius: 12,
+            }}
+          />
+          <Bar dataKey="value" fill="#2fd0ea" radius={8} />
         </BarChart>
       </ChartCard>
       <ChartCard title="Días promedio de inicio a entrega">
         <LineChart data={avgDaysByMonth}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="label" />
-          <YAxis />
-          <Tooltip />
-          <Line type="monotone" dataKey="value" stroke="#2f6b4f" strokeWidth={3} />
+          <CartesianGrid stroke="#3d4651" strokeDasharray="3 3" />
+          <XAxis dataKey="label" stroke="#9aa3ad" />
+          <YAxis stroke="#9aa3ad" />
+          <Tooltip
+            contentStyle={{
+              background: "#272d35",
+              border: "1px solid #3d4651",
+              borderRadius: 12,
+            }}
+          />
+          <Line type="monotone" dataKey="value" stroke="#2fd0ea" strokeWidth={3} />
         </LineChart>
       </ChartCard>
       <ChartCard title="Horas promedio por proyecto">
         <LineChart data={avgHoursByMonth}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="label" />
-          <YAxis />
-          <Tooltip />
-          <Line type="monotone" dataKey="value" stroke="#b4532a" strokeWidth={3} />
+          <CartesianGrid stroke="#3d4651" strokeDasharray="3 3" />
+          <XAxis dataKey="label" stroke="#9aa3ad" />
+          <YAxis stroke="#9aa3ad" />
+          <Tooltip
+            contentStyle={{
+              background: "#272d35",
+              border: "1px solid #3d4651",
+              borderRadius: 12,
+            }}
+          />
+          <Line type="monotone" dataKey="value" stroke="#7ad7ea" strokeWidth={3} />
         </LineChart>
       </ChartCard>
       <ChartCard title="Horas trabajadas por semana">
         <BarChart data={hoursByWeek}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="label" />
-          <YAxis />
-          <Tooltip />
-          <Bar dataKey="value" fill="#2f6b4f" radius={8} />
+          <CartesianGrid stroke="#3d4651" strokeDasharray="3 3" />
+          <XAxis dataKey="label" stroke="#9aa3ad" />
+          <YAxis stroke="#9aa3ad" />
+          <Tooltip
+            contentStyle={{
+              background: "#272d35",
+              border: "1px solid #3d4651",
+              borderRadius: 12,
+            }}
+          />
+          <Bar dataKey="value" fill="#2fd0ea" radius={8} />
         </BarChart>
       </ChartCard>
       <ChartCard title="Horas promedio según tecnología">
         <BarChart data={byTechnology}>
-          <CartesianGrid strokeDasharray="3 3" />
-          <XAxis dataKey="label" />
-          <YAxis />
-          <Tooltip />
-          <Bar dataKey="value" fill="#9a3412" radius={8} />
+          <CartesianGrid stroke="#3d4651" strokeDasharray="3 3" />
+          <XAxis dataKey="label" stroke="#9aa3ad" />
+          <YAxis stroke="#9aa3ad" />
+          <Tooltip
+            contentStyle={{
+              background: "#272d35",
+              border: "1px solid #3d4651",
+              borderRadius: 12,
+            }}
+          />
+          <Bar dataKey="value" fill="#7ad7ea" radius={8} />
         </BarChart>
       </ChartCard>
     </div>

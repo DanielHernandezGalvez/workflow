@@ -1,4 +1,5 @@
 import { createClientAction } from "@/app/actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AppHeader } from "@/components/app-header";
 import { PROJECT_TYPES } from "@/lib/constants";
 
@@ -7,7 +8,13 @@ export default function NuevoClientePage() {
     <>
       <AppHeader title="Nuevo cliente" />
       <main className="mx-auto max-w-xl px-4 py-4">
-        <form action={createClientAction} className="card space-y-3">
+        <ActionForm
+          action={createClientAction}
+          successMessage="Expediente creado."
+          className="card space-y-3"
+          skeletonRows={8}
+          resetOnSuccess={false}
+        >
           <input className="field" name="name" placeholder="Nombre del cliente" required />
           <input className="field" name="contactName" placeholder="Contacto" />
           <input className="field" name="phone" placeholder="Teléfono" />
@@ -26,10 +33,8 @@ export default function NuevoClientePage() {
           <input className="field" name="hosting" placeholder="Hostinger o cPanel" />
           <input className="field" name="startedAt" type="date" />
           <textarea className="field min-h-24" name="notes" placeholder="Notas" />
-          <button className="btn btn-primary w-full" type="submit">
-            Guardar expediente
-          </button>
-        </form>
+          <SubmitButton>Guardar expediente</SubmitButton>
+        </ActionForm>
       </main>
     </>
   );

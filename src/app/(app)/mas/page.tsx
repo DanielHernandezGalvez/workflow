@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOutAction } from "@/app/actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AppHeader } from "@/components/app-header";
 import { requireSession } from "@/lib/session";
 
@@ -20,11 +21,14 @@ export default async function MasPage() {
         <Link href="/buscar" className="card block font-semibold">
           Buscar
         </Link>
-        <form action={signOutAction}>
-          <button className="btn btn-ghost w-full" type="submit">
-            Cerrar sesión
-          </button>
-        </form>
+        <ActionForm
+          action={signOutAction}
+          successMessage="Sesión cerrada."
+          skeletonRows={1}
+          resetOnSuccess={false}
+        >
+          <SubmitButton className="btn btn-ghost w-full">Cerrar sesión</SubmitButton>
+        </ActionForm>
       </main>
     </>
   );

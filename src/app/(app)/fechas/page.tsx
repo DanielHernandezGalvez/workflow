@@ -1,4 +1,5 @@
 import { createDateAction } from "@/app/actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AppHeader } from "@/components/app-header";
 import { DATE_KINDS, LABELS } from "@/lib/constants";
 import { addDaysISO, formatDate, todayISO } from "@/lib/format";
@@ -41,7 +42,12 @@ export default async function FechasPage() {
           ))
         )}
 
-        <form action={createDateAction} className="card space-y-3">
+        <ActionForm
+          action={createDateAction}
+          successMessage="Fecha guardada."
+          className="card space-y-3"
+          skeletonRows={5}
+        >
           <h2 className="font-semibold">Nueva fecha</h2>
           <input className="field" name="title" placeholder="Título" required />
           <select className="field" name="kind" defaultValue="dominio">
@@ -65,10 +71,8 @@ export default async function FechasPage() {
             <option value="mensual">Mensual</option>
             <option value="anual">Anual</option>
           </select>
-          <button className="btn btn-primary w-full" type="submit">
-            Guardar fecha
-          </button>
-        </form>
+          <SubmitButton>Guardar fecha</SubmitButton>
+        </ActionForm>
       </main>
     </>
   );

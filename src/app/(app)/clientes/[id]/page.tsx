@@ -18,6 +18,7 @@ import {
   updateClientAction,
   updateProjectAction,
 } from "@/app/actions";
+import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AppHeader } from "@/components/app-header";
 import { CredentialCard } from "@/components/credential-card";
 import {
@@ -116,7 +117,13 @@ export default async function ClienteFichaPage({
 
         {tab === "resumen" ? (
           <>
-            <form action={updateClientAction} className="card space-y-3">
+            <ActionForm
+              action={updateClientAction}
+              successMessage="Ficha actualizada."
+              className="card space-y-3"
+              skeletonRows={7}
+              resetOnSuccess={false}
+            >
               <input type="hidden" name="id" value={client.id} />
               <input className="field" name="name" defaultValue={client.name} />
               <select className="field" name="status" defaultValue={client.status}>
@@ -136,10 +143,8 @@ export default async function ClienteFichaPage({
               ) : null}
               <textarea className="field min-h-20" name="collaboratorNotes" defaultValue={client.collaboratorNotes ?? ""} placeholder="Notas de colaboradoras" />
               <textarea className="field min-h-20" name="notes" defaultValue={client.notes ?? ""} placeholder="Notas" />
-              <button className="btn btn-primary w-full" type="submit">
-                Guardar ficha
-              </button>
-            </form>
+              <SubmitButton>Guardar ficha</SubmitButton>
+            </ActionForm>
 
             {projectRows.map((project) => {
               const minutes = timeRows
@@ -162,7 +167,12 @@ export default async function ClienteFichaPage({
               );
             })}
 
-            <form action={createProjectAction} className="card space-y-3">
+            <ActionForm
+              action={createProjectAction}
+              successMessage="Proyecto agregado."
+              className="card space-y-3"
+              skeletonRows={3}
+            >
               <h2 className="font-semibold">Otro proyecto</h2>
               <input type="hidden" name="clientId" value={client.id} />
               <input className="field" name="name" placeholder="Nombre" required />
@@ -173,10 +183,8 @@ export default async function ClienteFichaPage({
                   </option>
                 ))}
               </select>
-              <button className="btn btn-ghost w-full" type="submit">
-                Agregar proyecto
-              </button>
-            </form>
+              <SubmitButton className="btn btn-ghost w-full">Agregar proyecto</SubmitButton>
+            </ActionForm>
 
             <section className="space-y-2">
               <h2 className="font-semibold">Fechas del cliente</h2>
@@ -197,26 +205,35 @@ export default async function ClienteFichaPage({
             <section className="card space-y-3">
               <h2 className="font-semibold">Bóveda</h2>
               {!vaultProfile ? (
-                <form action={setupVaultAction} className="space-y-2">
+                <ActionForm
+                  action={setupVaultAction}
+                  successMessage="Bóveda lista."
+                  className="space-y-2"
+                  skeletonRows={2}
+                >
                   <input className="field" name="passphrase" type="password" placeholder="Crea tu frase de bóveda" required />
-                  <button className="btn btn-primary w-full" type="submit">
-                    Crear bóveda
-                  </button>
-                </form>
+                  <SubmitButton>Crear bóveda</SubmitButton>
+                </ActionForm>
               ) : unlocked ? (
-                <form action={lockVaultAction}>
+                <ActionForm
+                  action={lockVaultAction}
+                  successMessage="Bóveda bloqueada."
+                  skeletonRows={1}
+                  resetOnSuccess={false}
+                >
                   <p className="mb-2 text-sm text-ok">Bóveda desbloqueada por 20 minutos.</p>
-                  <button className="btn btn-ghost w-full" type="submit">
-                    Bloquear
-                  </button>
-                </form>
+                  <SubmitButton className="btn btn-ghost w-full">Bloquear</SubmitButton>
+                </ActionForm>
               ) : (
-                <form action={unlockVaultAction} className="space-y-2">
+                <ActionForm
+                  action={unlockVaultAction}
+                  successMessage="Bóveda desbloqueada."
+                  className="space-y-2"
+                  skeletonRows={2}
+                >
                   <input className="field" name="passphrase" type="password" placeholder="Frase de bóveda" required />
-                  <button className="btn btn-primary w-full" type="submit">
-                    Desbloquear
-                  </button>
-                </form>
+                  <SubmitButton>Desbloquear</SubmitButton>
+                </ActionForm>
               )}
             </section>
             {credentialRows.map((row) => (
@@ -230,7 +247,12 @@ export default async function ClienteFichaPage({
               />
             ))}
             {unlocked ? (
-              <form action={createCredentialAction} className="card space-y-3">
+              <ActionForm
+                action={createCredentialAction}
+                successMessage="Acceso guardado y cifrado."
+                className="card space-y-3"
+                skeletonRows={6}
+              >
                 <h2 className="font-semibold">Nuevo acceso</h2>
                 <input type="hidden" name="clientId" value={client.id} />
                 <input className="field" name="label" placeholder="Etiqueta" required />
@@ -245,10 +267,8 @@ export default async function ClienteFichaPage({
                 <input className="field" name="username" placeholder="Usuario" />
                 <input className="field" name="password" type="password" placeholder="Contraseña" />
                 <textarea className="field" name="notes" placeholder="Notas secretas" />
-                <button className="btn btn-primary w-full" type="submit">
-                  Guardar cifrado
-                </button>
-              </form>
+                <SubmitButton>Guardar cifrado</SubmitButton>
+              </ActionForm>
             ) : null}
           </>
         ) : null}
@@ -269,7 +289,12 @@ export default async function ClienteFichaPage({
                 {row.notes ? <p className="text-sm text-muted">{row.notes}</p> : null}
               </article>
             ))}
-            <form action={createResourceAction} className="card space-y-3">
+            <ActionForm
+              action={createResourceAction}
+              successMessage="Recurso guardado."
+              className="card space-y-3"
+              skeletonRows={4}
+            >
               <input type="hidden" name="clientId" value={client.id} />
               <input className="field" name="title" placeholder="Título" required />
               <select className="field" name="kind" defaultValue="drive">
@@ -281,10 +306,8 @@ export default async function ClienteFichaPage({
               </select>
               <input className="field" name="url" placeholder="Link" />
               <textarea className="field" name="notes" placeholder="Notas" />
-              <button className="btn btn-primary w-full" type="submit">
-                Guardar recurso
-              </button>
-            </form>
+              <SubmitButton>Guardar recurso</SubmitButton>
+            </ActionForm>
           </>
         ) : null}
 
@@ -296,17 +319,27 @@ export default async function ClienteFichaPage({
                 <p className="text-sm text-muted">{formatDate(meeting.heldAt)}</p>
                 {meeting.summary ? <p>{meeting.summary}</p> : null}
                 {meeting.agreements ? (
-                  <form action={meetingToTasksAction}>
+                  <ActionForm
+                    action={meetingToTasksAction}
+                    successMessage="Acuerdos convertidos en tareas."
+                    skeletonRows={1}
+                    resetOnSuccess={false}
+                  >
                     <input type="hidden" name="clientId" value={client.id} />
                     <input type="hidden" name="agreements" value={meeting.agreements} />
-                    <button className="btn btn-ghost text-sm" type="submit">
+                    <SubmitButton className="btn btn-ghost text-sm">
                       Convertir acuerdos en tareas
-                    </button>
-                  </form>
+                    </SubmitButton>
+                  </ActionForm>
                 ) : null}
               </article>
             ))}
-            <form action={createMeetingAction} className="card space-y-3">
+            <ActionForm
+              action={createMeetingAction}
+              successMessage="Junta guardada."
+              className="card space-y-3"
+              skeletonRows={6}
+            >
               <input type="hidden" name="clientId" value={client.id} />
               <input className="field" name="title" placeholder="Título de la junta" required />
               <input className="field" name="heldAt" type="datetime-local" />
@@ -314,10 +347,8 @@ export default async function ClienteFichaPage({
               <textarea className="field min-h-24" name="transcript" placeholder="Pega la transcripción" />
               <textarea className="field min-h-20" name="summary" placeholder="Resumen" />
               <textarea className="field min-h-20" name="agreements" placeholder="Un acuerdo por línea" />
-              <button className="btn btn-primary w-full" type="submit">
-                Guardar junta
-              </button>
-            </form>
+              <SubmitButton>Guardar junta</SubmitButton>
+            </ActionForm>
           </>
         ) : null}
 
@@ -329,7 +360,12 @@ export default async function ClienteFichaPage({
                 <p className="text-sm text-muted">{LABELS[task.status]}</p>
               </article>
             ))}
-            <form action={createTaskAction} className="card space-y-3">
+            <ActionForm
+              action={createTaskAction}
+              successMessage="Tarea creada."
+              className="card space-y-3"
+              skeletonRows={5}
+            >
               <input type="hidden" name="clientId" value={client.id} />
               <input className="field" name="title" placeholder="Nueva tarea" required />
               <label className="flex items-center gap-2 text-sm">
@@ -342,11 +378,14 @@ export default async function ClienteFichaPage({
                 <input type="checkbox" name="waitingOnClient" /> Esperando al cliente
               </label>
               <input className="field" name="dueAt" type="date" />
-              <button className="btn btn-primary w-full" type="submit">
-                Agregar tarea
-              </button>
-            </form>
-            <form action={createDateAction} className="card space-y-3">
+              <SubmitButton>Agregar tarea</SubmitButton>
+            </ActionForm>
+            <ActionForm
+              action={createDateAction}
+              successMessage="Fecha guardada."
+              className="card space-y-3"
+              skeletonRows={4}
+            >
               <h2 className="font-semibold">Nueva fecha</h2>
               <input type="hidden" name="clientId" value={client.id} />
               <input className="field" name="title" placeholder="Título" required />
@@ -358,10 +397,8 @@ export default async function ClienteFichaPage({
                 ))}
               </select>
               <input className="field" name="occursOn" type="date" required />
-              <button className="btn btn-ghost w-full" type="submit">
-                Guardar fecha
-              </button>
-            </form>
+              <SubmitButton className="btn btn-ghost w-full">Guardar fecha</SubmitButton>
+            </ActionForm>
           </>
         ) : null}
       </main>
@@ -398,21 +435,33 @@ async function ProjectCard({
           </p>
         </div>
         {running ? (
-          <form action={stopTimerAction}>
-            <button className="btn btn-primary text-sm" type="submit">
-              Detener
-            </button>
-          </form>
+          <ActionForm
+            action={stopTimerAction}
+            successMessage="Timer detenido."
+            skeletonRows={1}
+            resetOnSuccess={false}
+          >
+            <SubmitButton className="btn btn-primary text-sm">Detener</SubmitButton>
+          </ActionForm>
         ) : (
-          <form action={startTimerAction}>
+          <ActionForm
+            action={startTimerAction}
+            successMessage="Timer iniciado."
+            skeletonRows={1}
+            resetOnSuccess={false}
+          >
             <input type="hidden" name="projectId" value={project.id} />
-            <button className="btn btn-ghost text-sm" type="submit">
-              Timer
-            </button>
-          </form>
+            <SubmitButton className="btn btn-ghost text-sm">Timer</SubmitButton>
+          </ActionForm>
         )}
       </div>
-      <form action={updateProjectAction} className="space-y-2">
+      <ActionForm
+        action={updateProjectAction}
+        successMessage="Proyecto actualizado."
+        className="space-y-2"
+        skeletonRows={8}
+        resetOnSuccess={false}
+      >
         <input type="hidden" name="id" value={project.id} />
         <input className="field" name="name" defaultValue={project.name} />
         <select className="field" name="type" defaultValue={project.type}>
@@ -437,7 +486,7 @@ async function ProjectCard({
         <input className="field" name="deliveredAt" type="date" defaultValue={project.deliveredAt ?? ""} />
         <div className="flex flex-wrap gap-2">
           {techCatalog.map((tech) => (
-            <label key={tech.id} className="rounded-full border border-line px-3 py-1 text-sm">
+            <label key={tech.id} className="chip text-sm">
               <input
                 className="mr-2"
                 type="checkbox"
@@ -449,30 +498,38 @@ async function ProjectCard({
             </label>
           ))}
         </div>
-        <button className="btn btn-ghost w-full" type="submit">
-          Guardar proyecto
-        </button>
-      </form>
+        <SubmitButton className="btn btn-ghost w-full">Guardar proyecto</SubmitButton>
+      </ActionForm>
       <div className="space-y-2">
         {checklist.map((item, index) => (
-          <form key={item.item} action={toggleChecklistAction} className="flex items-center gap-2">
+          <ActionForm
+            key={item.item}
+            action={toggleChecklistAction}
+            successMessage="Checklist actualizado."
+            className="flex items-center gap-2"
+            skeletonRows={1}
+            resetOnSuccess={false}
+          >
             <input type="hidden" name="id" value={project.id} />
             <input type="hidden" name="index" value={index} />
-            <button className="btn btn-ghost px-3 text-sm" type="submit">
+            <SubmitButton className="btn btn-ghost px-3 text-sm">
               {item.done ? "✓" : "○"}
-            </button>
+            </SubmitButton>
             <span className={item.done ? "text-muted line-through" : ""}>{item.item}</span>
-          </form>
+          </ActionForm>
         ))}
       </div>
-      <form action={addManualTimeAction} className="grid grid-cols-3 gap-2">
+      <ActionForm
+        action={addManualTimeAction}
+        successMessage="Horas registradas."
+        className="grid grid-cols-3 gap-2"
+        skeletonRows={1}
+      >
         <input type="hidden" name="projectId" value={project.id} />
         <input className="field" name="hours" type="number" min="0" placeholder="Horas" />
         <input className="field" name="minutes" type="number" min="0" placeholder="Min" />
-        <button className="btn btn-ghost" type="submit">
-          Cargar
-        </button>
-      </form>
+        <SubmitButton className="btn btn-ghost">Cargar</SubmitButton>
+      </ActionForm>
     </section>
   );
 }

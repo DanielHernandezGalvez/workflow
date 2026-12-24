@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { revealCredentialAction } from "@/app/actions";
+import { useToast } from "@/components/toast";
 
 type Props = {
   id: string;
@@ -12,26 +13,31 @@ type Props = {
 };
 
 export function CredentialCard({ id, label, kind, url, unlocked }: Props) {
+  const { toast } = useToast();
   const [revealed, setRevealed] = useState<{
     username: string;
     password: string;
     notes: string;
   } | null>(null);
-  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
 
   async function reveal() {
+    setPending(true);
     try {
       const data = await revealCredentialAction(id);
       setRevealed(data);
-      setError("");
+      toast("Acceso revelado por 15 segundos.", "success");
       window.setTimeout(() => setRevealed(null), 15000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo revelar.");
+      toast(err instanceof Error ? err.message : "No se pudo revelar.", "error");
+    } finally {
+      setPending(false);
     }
   }
 
   async function copy(value: string) {
     await navigator.clipboard.writeText(value);
+    toast("Copiado al portapapeles.", "success");
   }
 
   return (
@@ -72,11 +78,10 @@ export function CredentialCard({ id, label, kind, url, unlocked }: Props) {
           </div>
         </div>
       ) : (
-        <button className="btn btn-ghost text-sm" type="button" onClick={reveal}>
-          Revelar 15 s
+        <button className="btn btn-ghost text-sm" type="button" onClick={reveal} disabled={pending}>
+          {pending ? "Revelando…" : "Revelar 15 s"}
         </button>
       )}
-      {error ? <p className="text-sm text-warn">{error}</p> : null}
     </article>
   );
 }

@@ -10,10 +10,6 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/auth/sign-in", request.url));
   }
 
-  if (sessionCookie && isAuthPage) {
-    return NextResponse.redirect(new URL("/hoy", request.url));
-  }
-
   return NextResponse.next();
 }
 

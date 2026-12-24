@@ -16,6 +16,7 @@ import {
   tasks,
   timeEntries,
 } from "@/db/schema";
+import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
 import { CHECKLISTS } from "@/lib/constants";
 import { requireSession } from "@/lib/session";
 import {
@@ -43,10 +44,10 @@ function refresh() {
   revalidatePath("/", "layout");
 }
 
-export async function createClientAction(form: FormData) {
+export async function createClientAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const name = text(form, "name");
-  if (!name) throw new Error("El cliente necesita nombre.");
+  if (!name) return actionFail("El cliente necesita nombre.");
 
   const [client] = await db
     .insert(clients)
@@ -83,10 +84,10 @@ export async function createClientAction(form: FormData) {
   });
 
   refresh();
-  redirect(`/clientes/${client.id}`);
+  return actionOk("Expediente creado.", `/clientes/${client.id}`);
 }
 
-export async function updateClientAction(form: FormData) {
+export async function updateClientAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const id = text(form, "id");
   await db
@@ -104,9 +105,10 @@ export async function updateClientAction(form: FormData) {
     })
     .where(and(eq(clients.id, id), eq(clients.userId, session.user.id)));
   refresh();
+  return actionOk("Ficha actualizada.");
 }
 
-export async function createProjectAction(form: FormData) {
+export async function createProjectAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const clientId = text(form, "clientId");
   const type = text(form, "type") || "sitio";
@@ -129,9 +131,10 @@ export async function createProjectAction(form: FormData) {
     ),
   });
   refresh();
+  return actionOk("Proyecto agregado.");
 }
 
-export async function updateProjectAction(form: FormData) {
+export async function updateProjectAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const id = text(form, "id");
   await db
@@ -163,13 +166,14 @@ export async function updateProjectAction(form: FormData) {
     );
   }
   refresh();
+  return actionOk("Proyecto actualizado.");
 }
 
 function hostOrHosting(form: FormData) {
   return form.has("hosting") ? "hosting" : "hosting";
 }
 
-export async function toggleChecklistAction(form: FormData) {
+export async function toggleChecklistAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const id = text(form, "id");
   const index = Number(text(form, "index"));
@@ -178,21 +182,22 @@ export async function toggleChecklistAction(form: FormData) {
     .from(projects)
     .where(and(eq(projects.id, id), eq(projects.userId, session.user.id)))
     .limit(1);
-  if (!project?.checklist) return;
+  if (!project?.checklist) return actionFail("No hay checklist para actualizar.");
   const items = JSON.parse(project.checklist) as { item: string; done: boolean }[];
-  if (!items[index]) return;
+  if (!items[index]) return actionFail("Ese paso no existe.");
   items[index].done = !items[index].done;
   await db
     .update(projects)
     .set({ checklist: JSON.stringify(items), updatedAt: new Date() })
     .where(eq(projects.id, id));
   refresh();
+  return actionOk("Checklist actualizado.");
 }
 
-export async function createTaskAction(form: FormData) {
+export async function createTaskAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const title = text(form, "title");
-  if (!title) return;
+  if (!title) return actionFail("La tarea necesita un título.");
   await db.insert(tasks).values({
     userId: session.user.id,
     title,
@@ -210,9 +215,10 @@ export async function createTaskAction(form: FormData) {
     dueAt: optional(form, "dueAt"),
   });
   refresh();
+  return actionOk("Tarea creada.");
 }
 
-export async function updateTaskQuadrantAction(form: FormData) {
+export async function updateTaskQuadrantAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   await db
     .update(tasks)
@@ -225,9 +231,10 @@ export async function updateTaskQuadrantAction(form: FormData) {
       and(eq(tasks.id, text(form, "id")), eq(tasks.userId, session.user.id)),
     );
   refresh();
+  return actionOk("Tarea movida de cuadrante.");
 }
 
-export async function toggleTaskAction(form: FormData) {
+export async function toggleTaskAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const id = text(form, "id");
   const [task] = await db
@@ -235,7 +242,7 @@ export async function toggleTaskAction(form: FormData) {
     .from(tasks)
     .where(and(eq(tasks.id, id), eq(tasks.userId, session.user.id)))
     .limit(1);
-  if (!task) return;
+  if (!task) return actionFail("Tarea no encontrada.");
   await db
     .update(tasks)
     .set({
@@ -244,9 +251,10 @@ export async function toggleTaskAction(form: FormData) {
     })
     .where(eq(tasks.id, id));
   refresh();
+  return actionOk(task.status === "hecha" ? "Tarea reabierta." : "Tarea completada.");
 }
 
-export async function createDateAction(form: FormData) {
+export async function createDateAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   await db.insert(dates).values({
     userId: session.user.id,
@@ -259,20 +267,22 @@ export async function createDateAction(form: FormData) {
     notes: optional(form, "notes"),
   });
   refresh();
+  return actionOk("Fecha guardada.");
 }
 
-export async function createInboxAction(form: FormData) {
+export async function createInboxAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const body = text(form, "body");
-  if (!body) return;
+  if (!body) return actionFail("Escribe algo para guardar en la bandeja.");
   await db.insert(inboxItems).values({
     userId: session.user.id,
     body,
   });
   refresh();
+  return actionOk("Guardado en la bandeja.");
 }
 
-export async function resolveInboxAction(form: FormData) {
+export async function resolveInboxAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const id = text(form, "id");
   const mode = text(form, "mode");
@@ -281,7 +291,7 @@ export async function resolveInboxAction(form: FormData) {
     .from(inboxItems)
     .where(and(eq(inboxItems.id, id), eq(inboxItems.userId, session.user.id)))
     .limit(1);
-  if (!item) return;
+  if (!item) return actionFail("Ese pendiente ya no está en la bandeja.");
 
   if (mode === "tarea") {
     await db.insert(tasks).values({
@@ -297,9 +307,10 @@ export async function resolveInboxAction(form: FormData) {
     .set({ status: "hecha" })
     .where(eq(inboxItems.id, id));
   refresh();
+  return actionOk(mode === "tarea" ? "Pendiente convertido en tarea." : "Pendiente archivado.");
 }
 
-export async function createResourceAction(form: FormData) {
+export async function createResourceAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   await db.insert(resources).values({
     userId: session.user.id,
@@ -311,9 +322,10 @@ export async function createResourceAction(form: FormData) {
     notes: optional(form, "notes"),
   });
   refresh();
+  return actionOk("Recurso guardado.");
 }
 
-export async function createMeetingAction(form: FormData) {
+export async function createMeetingAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   await db.insert(meetings).values({
     userId: session.user.id,
@@ -326,9 +338,10 @@ export async function createMeetingAction(form: FormData) {
     recordingUrl: optional(form, "recordingUrl"),
   });
   refresh();
+  return actionOk("Junta guardada.");
 }
 
-export async function meetingToTasksAction(form: FormData) {
+export async function meetingToTasksAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const agreements = text(form, "agreements");
   const clientId = optional(form, "clientId");
@@ -336,7 +349,7 @@ export async function meetingToTasksAction(form: FormData) {
     .split("\n")
     .map((line) => line.replace(/^[-*]\s*/, "").trim())
     .filter(Boolean);
-  if (!lines.length) return;
+  if (!lines.length) return actionFail("No hay acuerdos para convertir.");
   await db.insert(tasks).values(
     lines.map((title) => ({
       userId: session.user.id,
@@ -347,13 +360,14 @@ export async function meetingToTasksAction(form: FormData) {
     })),
   );
   refresh();
+  return actionOk("Acuerdos convertidos en tareas.");
 }
 
-export async function setupVaultAction(form: FormData) {
+export async function setupVaultAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const passphrase = text(form, "passphrase");
   if (passphrase.length < 6) {
-    throw new Error("Usa una frase de al menos 6 caracteres.");
+    return actionFail("Usa una frase de al menos 6 caracteres.");
   }
   const existing = await getVaultProfile(session.user.id);
   if (existing) {
@@ -362,24 +376,31 @@ export async function setupVaultAction(form: FormData) {
     await setupVault(session.user.id, passphrase);
   }
   refresh();
+  return actionOk("Bóveda lista.");
 }
 
-export async function unlockVaultAction(form: FormData) {
+export async function unlockVaultAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  await unlockVault(session.user.id, text(form, "passphrase"));
+  try {
+    await unlockVault(session.user.id, text(form, "passphrase"));
+  } catch (error) {
+    return actionFail(error instanceof Error ? error.message : "No se pudo abrir la bóveda.");
+  }
   refresh();
+  return actionOk("Bóveda desbloqueada.");
 }
 
-export async function lockVaultAction() {
+export async function lockVaultAction(_form?: FormData): Promise<ActionResult> {
   await requireSession();
   await lockVault();
   refresh();
+  return actionOk("Bóveda bloqueada.");
 }
 
-export async function createCredentialAction(form: FormData) {
+export async function createCredentialAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const key = await getUnlockedVaultKey();
-  if (!key) throw new Error("Desbloquea la bóveda para guardar accesos.");
+  if (!key) return actionFail("Desbloquea la bóveda para guardar accesos.");
 
   await db.insert(credentials).values({
     userId: session.user.id,
@@ -399,6 +420,7 @@ export async function createCredentialAction(form: FormData) {
       : null,
   });
   refresh();
+  return actionOk("Acceso guardado y cifrado.");
 }
 
 export async function revealCredentialAction(credentialId: string) {
@@ -423,7 +445,7 @@ export async function revealCredentialAction(credentialId: string) {
   };
 }
 
-export async function startTimerAction(form: FormData) {
+export async function startTimerAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const projectId = text(form, "projectId");
   const running = await db
@@ -449,9 +471,10 @@ export async function startTimerAction(form: FormData) {
     source: "timer",
   });
   refresh();
+  return actionOk("Timer iniciado.");
 }
 
-export async function stopTimerAction() {
+export async function stopTimerAction(_form?: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const [entry] = await db
     .select()
@@ -460,7 +483,7 @@ export async function stopTimerAction() {
       and(eq(timeEntries.userId, session.user.id), isNull(timeEntries.endedAt)),
     )
     .limit(1);
-  if (!entry) return;
+  if (!entry) return actionFail("No hay un timer activo.");
   const minutes = Math.max(
     1,
     Math.round((Date.now() - entry.startedAt.getTime()) / 60000),
@@ -470,14 +493,15 @@ export async function stopTimerAction() {
     .set({ endedAt: new Date(), minutes })
     .where(eq(timeEntries.id, entry.id));
   refresh();
+  return actionOk("Timer detenido.");
 }
 
-export async function addManualTimeAction(form: FormData) {
+export async function addManualTimeAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const hours = Number(text(form, "hours") || "0");
   const minutes = Number(text(form, "minutes") || "0");
   const total = Math.round(hours * 60 + minutes);
-  if (total <= 0) return;
+  if (total <= 0) return actionFail("Indica horas o minutos mayores a cero.");
   const startedAt = new Date();
   await db.insert(timeEntries).values({
     userId: session.user.id,
@@ -489,9 +513,10 @@ export async function addManualTimeAction(form: FormData) {
     note: optional(form, "note"),
   });
   refresh();
+  return actionOk("Horas registradas.");
 }
 
-export async function signOutAction() {
+export async function signOutAction(_form?: FormData) {
   const { auth } = await import("@/lib/auth");
   const { headers } = await import("next/headers");
   await auth.api.signOut({ headers: await headers() });
