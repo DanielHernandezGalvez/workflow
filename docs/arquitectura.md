@@ -158,7 +158,18 @@ Un `ClientRepository` con `findById`, `save` e interfaz inyectable repetiría Dr
 5. Expón la escritura en `actions.ts` parseando FormData.
 6. No importes `@/db` desde páginas ni componentes.
 
-## 10. Límites actuales
+## 10. Pruebas
+
+```bash
+npm test
+```
+
+- Unitarias: cifrado de bóveda, checklist de `rediseño`, `ActionResult`.
+- Integración: crea un expediente de prueba en la base de `.env.local`, valida pertenencia por `userId`, checklist, timer, horas y bandeja, y borra esos registros al terminar.
+
+Si hay un timer activo, la prueba de integración se detiene para no cerrarlo.
+
+## 11. Límites actuales
 
 - El checklist sigue en JSON; no se puede consultar un paso pendiente con SQL.
 - No hay DTOs recortados: las páginas reciben la fila de Drizzle. Los campos cifrados de accesos no se descifran hasta `revealCredential`.

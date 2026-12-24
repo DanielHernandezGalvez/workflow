@@ -23,6 +23,12 @@ npm run dev
 
 3. Abre [http://localhost:3000](http://localhost:3000) y crea tu cuenta.
 
+Pruebas:
+
+```bash
+npm test
+```
+
 La base prevista es Neon. En local puede usarse Postgres con la misma URL en `DATABASE_URL` y `DATABASE_URL_UNPOOLED`.
 
 ## Bóveda
