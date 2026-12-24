@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.32",
+    "@vercel/functions": "^4.0.8",
     "better-auth": "^1.7.32",
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
