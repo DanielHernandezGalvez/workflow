@@ -1,7 +1,10 @@
+import "server-only";
+
 import { cookies } from "next/headers";
-import { eq } from "drizzle-orm";
-import { db } from "@/db";
-import { vaultProfiles } from "@/db/schema";
+import {
+  getVaultProfile as readVaultProfile,
+  insertVaultProfile,
+} from "@/server/vault-profile";
 import {
   createSalt,
   createVerifier,
@@ -19,19 +22,13 @@ function cookieSecret() {
 }
 
 export async function getVaultProfile(userId: string) {
-  const [profile] = await db
-    .select()
-    .from(vaultProfiles)
-    .where(eq(vaultProfiles.userId, userId))
-    .limit(1);
-  return profile ?? null;
+  return readVaultProfile(userId);
 }
 
 export async function setupVault(userId: string, passphrase: string) {
   const salt = createSalt();
   const key = deriveVaultKey(passphrase, salt);
-  await db.insert(vaultProfiles).values({
-    userId,
+  await insertVaultProfile(userId, {
     salt,
     verifier: createVerifier(key),
   });

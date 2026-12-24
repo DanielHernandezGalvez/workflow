@@ -1,35 +1,34 @@
 "use server";
 
-import { and, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { db } from "@/db";
-import {
-  clients,
-  credentials,
-  dates,
-  inboxItems,
-  meetings,
-  projectTechnologies,
-  projects,
-  resources,
-  tasks,
-  timeEntries,
-} from "@/db/schema";
 import { actionFail, actionOk, type ActionResult } from "@/lib/action-result";
-import { CHECKLISTS } from "@/lib/constants";
 import { requireSession } from "@/lib/session";
 import {
-  decryptText,
-  encryptText,
-} from "@/lib/vault-crypto";
-import {
   getUnlockedVaultKey,
+  getVaultProfile,
   lockVault,
   setupVault,
   unlockVault,
-  getVaultProfile,
 } from "@/lib/vault";
+import { createClientWithProject, updateClient } from "@/server/clients";
+import { createCredential, revealCredential } from "@/server/credentials";
+import { createDate } from "@/server/dates";
+import { createInboxItem, resolveInboxItem } from "@/server/inbox";
+import { createMeeting } from "@/server/meetings";
+import {
+  createProject,
+  toggleChecklistItem,
+  updateProject,
+} from "@/server/projects";
+import { createResource } from "@/server/resources";
+import {
+  createTask,
+  createTasksFromAgreements,
+  toggleTask,
+  updateTaskQuadrant,
+} from "@/server/tasks";
+import { addManualTime, startTimer, stopTimer } from "@/server/timer";
 
 function text(form: FormData, key: string) {
   return String(form.get(key) ?? "").trim();
@@ -40,8 +39,17 @@ function optional(form: FormData, key: string) {
   return value.length ? value : null;
 }
 
+function checked(form: FormData, key: string) {
+  const value = text(form, key);
+  return value === "on" || value === "true";
+}
+
 function refresh() {
   revalidatePath("/", "layout");
+}
+
+function failFrom(error: unknown, fallback: string): ActionResult {
+  return actionFail(error instanceof Error ? error.message : fallback);
 }
 
 export async function createClientAction(form: FormData): Promise<ActionResult> {
@@ -49,10 +57,8 @@ export async function createClientAction(form: FormData): Promise<ActionResult> 
   const name = text(form, "name");
   if (!name) return actionFail("El cliente necesita nombre.");
 
-  const [client] = await db
-    .insert(clients)
-    .values({
-      userId: session.user.id,
+  try {
+    const client = await createClientWithProject(session.user.id, {
       name,
       status: text(form, "status") || "activo",
       contactName: optional(form, "contactName"),
@@ -60,39 +66,24 @@ export async function createClientAction(form: FormData): Promise<ActionResult> 
       email: optional(form, "email"),
       whatsappUrl: optional(form, "whatsappUrl"),
       notes: optional(form, "notes"),
-    })
-    .returning();
-
-  const projectName = text(form, "projectName") || `Sitio de ${name}`;
-  const type = text(form, "projectType") || "sitio";
-  await db.insert(projects).values({
-    userId: session.user.id,
-    clientId: client.id,
-    name: projectName,
-    type,
-    status: "brief",
-    liveUrl: optional(form, "liveUrl"),
-    hosting: optional(form, "hosting"),
-    domain: optional(form, "domain"),
-    checklist: JSON.stringify(
-      (CHECKLISTS[type] ?? CHECKLISTS.sitio).map((item) => ({
-        item,
-        done: false,
-      })),
-    ),
-    startedAt: optional(form, "startedAt"),
-  });
-
-  refresh();
-  return actionOk("Expediente creado.", `/clientes/${client.id}`);
+      projectName: text(form, "projectName") || undefined,
+      projectType: text(form, "projectType") || "sitio",
+      liveUrl: optional(form, "liveUrl"),
+      hosting: optional(form, "hosting"),
+      domain: optional(form, "domain"),
+      startedAt: optional(form, "startedAt"),
+    });
+    refresh();
+    return actionOk("Expediente creado.", `/clientes/${client.id}`);
+  } catch (error) {
+    return failFrom(error, "No se pudo crear el expediente.");
+  }
 }
 
 export async function updateClientAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const id = text(form, "id");
-  await db
-    .update(clients)
-    .set({
+  try {
+    await updateClient(session.user.id, text(form, "id"), {
       name: text(form, "name"),
       status: text(form, "status") || "activo",
       contactName: optional(form, "contactName"),
@@ -101,266 +92,220 @@ export async function updateClientAction(form: FormData): Promise<ActionResult> 
       whatsappUrl: optional(form, "whatsappUrl"),
       collaboratorNotes: optional(form, "collaboratorNotes"),
       notes: optional(form, "notes"),
-      updatedAt: new Date(),
-    })
-    .where(and(eq(clients.id, id), eq(clients.userId, session.user.id)));
-  refresh();
-  return actionOk("Ficha actualizada.");
+    });
+    refresh();
+    return actionOk("Ficha actualizada.");
+  } catch (error) {
+    return failFrom(error, "No se pudo actualizar la ficha.");
+  }
 }
 
 export async function createProjectAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const clientId = text(form, "clientId");
-  const type = text(form, "type") || "sitio";
-  await db.insert(projects).values({
-    userId: session.user.id,
-    clientId,
-    name: text(form, "name"),
-    type,
-    status: text(form, "status") || "brief",
-    liveUrl: optional(form, "liveUrl"),
-    stagingUrl: optional(form, "stagingUrl"),
-    hosting: optional(form, "hosting"),
-    domain: optional(form, "domain"),
-    startedAt: optional(form, "startedAt"),
-    checklist: JSON.stringify(
-      (CHECKLISTS[type] ?? CHECKLISTS.sitio).map((item) => ({
-        item,
-        done: false,
-      })),
-    ),
-  });
-  refresh();
-  return actionOk("Proyecto agregado.");
-}
-
-export async function updateProjectAction(form: FormData): Promise<ActionResult> {
-  const session = await requireSession();
-  const id = text(form, "id");
-  await db
-    .update(projects)
-    .set({
+  try {
+    await createProject(session.user.id, {
+      clientId: text(form, "clientId"),
       name: text(form, "name"),
       type: text(form, "type") || "sitio",
       status: text(form, "status") || "brief",
       liveUrl: optional(form, "liveUrl"),
       stagingUrl: optional(form, "stagingUrl"),
-      hosting: optional(form, hostOrHosting(form)),
+      hosting: optional(form, "hosting"),
+      domain: optional(form, "domain"),
+      startedAt: optional(form, "startedAt"),
+    });
+    refresh();
+    return actionOk("Proyecto agregado.");
+  } catch (error) {
+    return failFrom(error, "No se pudo agregar el proyecto.");
+  }
+}
+
+export async function updateProjectAction(form: FormData): Promise<ActionResult> {
+  const session = await requireSession();
+  try {
+    await updateProject(session.user.id, text(form, "id"), {
+      name: text(form, "name"),
+      type: text(form, "type") || "sitio",
+      status: text(form, "status") || "brief",
+      liveUrl: optional(form, "liveUrl"),
+      stagingUrl: optional(form, "stagingUrl"),
+      hosting: optional(form, "hosting"),
       domain: optional(form, "domain"),
       startedAt: optional(form, "startedAt"),
       deliveredAt: optional(form, "deliveredAt"),
-      updatedAt: new Date(),
-    })
-    .where(and(eq(projects.id, id), eq(projects.userId, session.user.id)));
-
-  const selected = form.getAll("technologyIds").map(String);
-  await db
-    .delete(projectTechnologies)
-    .where(eq(projectTechnologies.projectId, id));
-  if (selected.length) {
-    await db.insert(projectTechnologies).values(
-      selected.map((technologyId) => ({
-        projectId: id,
-        technologyId,
-      })),
-    );
+      technologyIds: form.getAll("technologyIds").map(String),
+    });
+    refresh();
+    return actionOk("Proyecto actualizado.");
+  } catch (error) {
+    return failFrom(error, "No se pudo actualizar el proyecto.");
   }
-  refresh();
-  return actionOk("Proyecto actualizado.");
-}
-
-function hostOrHosting(form: FormData) {
-  return form.has("hosting") ? "hosting" : "hosting";
 }
 
 export async function toggleChecklistAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const id = text(form, "id");
-  const index = Number(text(form, "index"));
-  const [project] = await db
-    .select()
-    .from(projects)
-    .where(and(eq(projects.id, id), eq(projects.userId, session.user.id)))
-    .limit(1);
-  if (!project?.checklist) return actionFail("No hay checklist para actualizar.");
-  const items = JSON.parse(project.checklist) as { item: string; done: boolean }[];
-  if (!items[index]) return actionFail("Ese paso no existe.");
-  items[index].done = !items[index].done;
-  await db
-    .update(projects)
-    .set({ checklist: JSON.stringify(items), updatedAt: new Date() })
-    .where(eq(projects.id, id));
-  refresh();
-  return actionOk("Checklist actualizado.");
+  try {
+    await toggleChecklistItem(
+      session.user.id,
+      text(form, "id"),
+      Number(text(form, "index")),
+    );
+    refresh();
+    return actionOk("Checklist actualizado.");
+  } catch (error) {
+    return failFrom(error, "No se pudo actualizar el checklist.");
+  }
 }
 
 export async function createTaskAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const title = text(form, "title");
   if (!title) return actionFail("La tarea necesita un título.");
-  await db.insert(tasks).values({
-    userId: session.user.id,
-    title,
-    clientId: optional(form, "clientId"),
-    projectId: optional(form, "projectId"),
-    notes: optional(form, "notes"),
-    urgent: text(form, "urgent") === "on" || text(form, "urgent") === "true",
-    important:
-      text(form, "important") === ""
-        ? true
-        : text(form, "important") === "on" || text(form, "important") === "true",
-    waitingOnClient:
-      text(form, "waitingOnClient") === "on" ||
-      text(form, "waitingOnClient") === "true",
-    dueAt: optional(form, "dueAt"),
-  });
-  refresh();
-  return actionOk("Tarea creada.");
+
+  try {
+    await createTask(session.user.id, {
+      title,
+      clientId: optional(form, "clientId"),
+      projectId: optional(form, "projectId"),
+      notes: optional(form, "notes"),
+      urgent: checked(form, "urgent"),
+      important:
+        text(form, "important") === "" ? true : checked(form, "important"),
+      waitingOnClient: checked(form, "waitingOnClient"),
+      dueAt: optional(form, "dueAt"),
+    });
+    refresh();
+    return actionOk("Tarea creada.");
+  } catch (error) {
+    return failFrom(error, "No se pudo crear la tarea.");
+  }
 }
 
 export async function updateTaskQuadrantAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  await db
-    .update(tasks)
-    .set({
+  try {
+    await updateTaskQuadrant(session.user.id, text(form, "id"), {
       urgent: text(form, "urgent") === "true",
       important: text(form, "important") === "true",
-      updatedAt: new Date(),
-    })
-    .where(
-      and(eq(tasks.id, text(form, "id")), eq(tasks.userId, session.user.id)),
-    );
-  refresh();
-  return actionOk("Tarea movida de cuadrante.");
+    });
+    refresh();
+    return actionOk("Tarea movida de cuadrante.");
+  } catch (error) {
+    return failFrom(error, "No se pudo mover la tarea.");
+  }
 }
 
 export async function toggleTaskAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const id = text(form, "id");
-  const [task] = await db
-    .select()
-    .from(tasks)
-    .where(and(eq(tasks.id, id), eq(tasks.userId, session.user.id)))
-    .limit(1);
-  if (!task) return actionFail("Tarea no encontrada.");
-  await db
-    .update(tasks)
-    .set({
-      status: task.status === "hecha" ? "abierta" : "hecha",
-      updatedAt: new Date(),
-    })
-    .where(eq(tasks.id, id));
-  refresh();
-  return actionOk(task.status === "hecha" ? "Tarea reabierta." : "Tarea completada.");
+  try {
+    const status = await toggleTask(session.user.id, text(form, "id"));
+    refresh();
+    return actionOk(status === "hecha" ? "Tarea completada." : "Tarea reabierta.");
+  } catch (error) {
+    return failFrom(error, "No se pudo actualizar la tarea.");
+  }
 }
 
 export async function createDateAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  await db.insert(dates).values({
-    userId: session.user.id,
-    title: text(form, "title"),
-    kind: text(form, "kind") || "entrega",
-    occursOn: text(form, "occursOn"),
-    clientId: optional(form, "clientId"),
-    projectId: optional(form, "projectId"),
-    recurrence: text(form, "recurrence") || "none",
-    notes: optional(form, "notes"),
-  });
-  refresh();
-  return actionOk("Fecha guardada.");
+  try {
+    await createDate(session.user.id, {
+      title: text(form, "title"),
+      kind: text(form, "kind") || "entrega",
+      occursOn: text(form, "occursOn"),
+      clientId: optional(form, "clientId"),
+      projectId: optional(form, "projectId"),
+      recurrence: text(form, "recurrence") || "none",
+      notes: optional(form, "notes"),
+    });
+    refresh();
+    return actionOk("Fecha guardada.");
+  } catch (error) {
+    return failFrom(error, "No se pudo guardar la fecha.");
+  }
 }
 
 export async function createInboxAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
   const body = text(form, "body");
   if (!body) return actionFail("Escribe algo para guardar en la bandeja.");
-  await db.insert(inboxItems).values({
-    userId: session.user.id,
-    body,
-  });
-  refresh();
-  return actionOk("Guardado en la bandeja.");
+
+  try {
+    await createInboxItem(session.user.id, body);
+    refresh();
+    return actionOk("Guardado en la bandeja.");
+  } catch (error) {
+    return failFrom(error, "No se pudo guardar en la bandeja.");
+  }
 }
 
 export async function resolveInboxAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const id = text(form, "id");
-  const mode = text(form, "mode");
-  const [item] = await db
-    .select()
-    .from(inboxItems)
-    .where(and(eq(inboxItems.id, id), eq(inboxItems.userId, session.user.id)))
-    .limit(1);
-  if (!item) return actionFail("Ese pendiente ya no está en la bandeja.");
-
-  if (mode === "tarea") {
-    await db.insert(tasks).values({
-      userId: session.user.id,
-      title: item.body,
+  try {
+    const converted = await resolveInboxItem(session.user.id, text(form, "id"), {
+      mode: text(form, "mode"),
       clientId: optional(form, "clientId"),
-      important: true,
     });
+    refresh();
+    return actionOk(
+      converted ? "Pendiente convertido en tarea." : "Pendiente archivado.",
+    );
+  } catch (error) {
+    return failFrom(error, "No se pudo resolver el pendiente.");
   }
-
-  await db
-    .update(inboxItems)
-    .set({ status: "hecha" })
-    .where(eq(inboxItems.id, id));
-  refresh();
-  return actionOk(mode === "tarea" ? "Pendiente convertido en tarea." : "Pendiente archivado.");
 }
 
 export async function createResourceAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  await db.insert(resources).values({
-    userId: session.user.id,
-    clientId: text(form, "clientId"),
-    projectId: optional(form, "projectId"),
-    kind: text(form, "kind") || "otro",
-    title: text(form, "title"),
-    url: optional(form, "url"),
-    notes: optional(form, "notes"),
-  });
-  refresh();
-  return actionOk("Recurso guardado.");
+  try {
+    await createResource(session.user.id, {
+      clientId: text(form, "clientId"),
+      projectId: optional(form, "projectId"),
+      kind: text(form, "kind") || "otro",
+      title: text(form, "title"),
+      url: optional(form, "url"),
+      notes: optional(form, "notes"),
+    });
+    refresh();
+    return actionOk("Recurso guardado.");
+  } catch (error) {
+    return failFrom(error, "No se pudo guardar el recurso.");
+  }
 }
 
 export async function createMeetingAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  await db.insert(meetings).values({
-    userId: session.user.id,
-    clientId: text(form, "clientId"),
-    title: text(form, "title"),
-    heldAt: new Date(text(form, "heldAt") || Date.now()),
-    transcript: optional(form, "transcript"),
-    summary: optional(form, "summary"),
-    agreements: optional(form, "agreements"),
-    recordingUrl: optional(form, "recordingUrl"),
-  });
-  refresh();
-  return actionOk("Junta guardada.");
+  try {
+    await createMeeting(session.user.id, {
+      clientId: text(form, "clientId"),
+      title: text(form, "title"),
+      heldAt: optional(form, "heldAt"),
+      transcript: optional(form, "transcript"),
+      summary: optional(form, "summary"),
+      agreements: optional(form, "agreements"),
+      recordingUrl: optional(form, "recordingUrl"),
+    });
+    refresh();
+    return actionOk("Junta guardada.");
+  } catch (error) {
+    return failFrom(error, "No se pudo guardar la junta.");
+  }
 }
 
 export async function meetingToTasksAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const agreements = text(form, "agreements");
-  const clientId = optional(form, "clientId");
-  const lines = agreements
-    .split("\n")
-    .map((line) => line.replace(/^[-*]\s*/, "").trim())
-    .filter(Boolean);
-  if (!lines.length) return actionFail("No hay acuerdos para convertir.");
-  await db.insert(tasks).values(
-    lines.map((title) => ({
-      userId: session.user.id,
-      clientId,
-      title,
-      important: true,
-      urgent: true,
-    })),
-  );
-  refresh();
-  return actionOk("Acuerdos convertidos en tareas.");
+  try {
+    await createTasksFromAgreements(
+      session.user.id,
+      text(form, "agreements"),
+      optional(form, "clientId"),
+    );
+    refresh();
+    return actionOk("Acuerdos convertidos en tareas.");
+  } catch (error) {
+    return failFrom(error, "No se pudieron convertir los acuerdos.");
+  }
 }
 
 export async function setupVaultAction(form: FormData): Promise<ActionResult> {
@@ -402,118 +347,67 @@ export async function createCredentialAction(form: FormData): Promise<ActionResu
   const key = await getUnlockedVaultKey();
   if (!key) return actionFail("Desbloquea la bóveda para guardar accesos.");
 
-  await db.insert(credentials).values({
-    userId: session.user.id,
-    clientId: text(form, "clientId"),
-    projectId: optional(form, "projectId"),
-    kind: text(form, "kind") || "otro",
-    label: text(form, "label"),
-    url: optional(form, "url"),
-    usernameEnc: optional(form, "username")
-      ? encryptText(text(form, "username"), key)
-      : null,
-    passwordEnc: optional(form, "password")
-      ? encryptText(text(form, "password"), key)
-      : null,
-    notesEnc: optional(form, "notes")
-      ? encryptText(text(form, "notes"), key)
-      : null,
-  });
-  refresh();
-  return actionOk("Acceso guardado y cifrado.");
+  try {
+    await createCredential(session.user.id, key, {
+      clientId: text(form, "clientId"),
+      projectId: optional(form, "projectId"),
+      kind: text(form, "kind") || "otro",
+      label: text(form, "label"),
+      url: optional(form, "url"),
+      username: optional(form, "username"),
+      password: optional(form, "password"),
+      notes: optional(form, "notes"),
+    });
+    refresh();
+    return actionOk("Acceso guardado y cifrado.");
+  } catch (error) {
+    return failFrom(error, "No se pudo guardar el acceso.");
+  }
 }
 
 export async function revealCredentialAction(credentialId: string) {
   const session = await requireSession();
   const key = await getUnlockedVaultKey();
   if (!key) throw new Error("Bóveda bloqueada.");
-  const [row] = await db
-    .select()
-    .from(credentials)
-    .where(
-      and(
-        eq(credentials.id, credentialId),
-        eq(credentials.userId, session.user.id),
-      ),
-    )
-    .limit(1);
-  if (!row) throw new Error("Acceso no encontrado.");
-  return {
-    username: row.usernameEnc ? decryptText(row.usernameEnc, key) : "",
-    password: row.passwordEnc ? decryptText(row.passwordEnc, key) : "",
-    notes: row.notesEnc ? decryptText(row.notesEnc, key) : "",
-  };
+  return revealCredential(session.user.id, credentialId, key);
 }
 
 export async function startTimerAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const projectId = text(form, "projectId");
-  const running = await db
-    .select()
-    .from(timeEntries)
-    .where(
-      and(eq(timeEntries.userId, session.user.id), isNull(timeEntries.endedAt)),
-    );
-  for (const entry of running) {
-    const minutes = Math.max(
-      1,
-      Math.round((Date.now() - entry.startedAt.getTime()) / 60000),
-    );
-    await db
-      .update(timeEntries)
-      .set({ endedAt: new Date(), minutes })
-      .where(eq(timeEntries.id, entry.id));
+  try {
+    await startTimer(session.user.id, text(form, "projectId"));
+    refresh();
+    return actionOk("Timer iniciado.");
+  } catch (error) {
+    return failFrom(error, "No se pudo iniciar el timer.");
   }
-  await db.insert(timeEntries).values({
-    userId: session.user.id,
-    projectId,
-    startedAt: new Date(),
-    source: "timer",
-  });
-  refresh();
-  return actionOk("Timer iniciado.");
 }
 
 export async function stopTimerAction(_form?: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const [entry] = await db
-    .select()
-    .from(timeEntries)
-    .where(
-      and(eq(timeEntries.userId, session.user.id), isNull(timeEntries.endedAt)),
-    )
-    .limit(1);
-  if (!entry) return actionFail("No hay un timer activo.");
-  const minutes = Math.max(
-    1,
-    Math.round((Date.now() - entry.startedAt.getTime()) / 60000),
-  );
-  await db
-    .update(timeEntries)
-    .set({ endedAt: new Date(), minutes })
-    .where(eq(timeEntries.id, entry.id));
-  refresh();
-  return actionOk("Timer detenido.");
+  try {
+    await stopTimer(session.user.id);
+    refresh();
+    return actionOk("Timer detenido.");
+  } catch (error) {
+    return failFrom(error, "No se pudo detener el timer.");
+  }
 }
 
 export async function addManualTimeAction(form: FormData): Promise<ActionResult> {
   const session = await requireSession();
-  const hours = Number(text(form, "hours") || "0");
-  const minutes = Number(text(form, "minutes") || "0");
-  const total = Math.round(hours * 60 + minutes);
-  if (total <= 0) return actionFail("Indica horas o minutos mayores a cero.");
-  const startedAt = new Date();
-  await db.insert(timeEntries).values({
-    userId: session.user.id,
-    projectId: text(form, "projectId"),
-    startedAt,
-    endedAt: startedAt,
-    minutes: total,
-    source: "manual",
-    note: optional(form, "note"),
-  });
-  refresh();
-  return actionOk("Horas registradas.");
+  try {
+    await addManualTime(session.user.id, {
+      projectId: text(form, "projectId"),
+      hours: Number(text(form, "hours") || "0"),
+      minutes: Number(text(form, "minutes") || "0"),
+      note: optional(form, "note"),
+    });
+    refresh();
+    return actionOk("Horas registradas.");
+  } catch (error) {
+    return failFrom(error, "No se pudieron registrar las horas.");
+  }
 }
 
 export async function signOutAction(_form?: FormData) {

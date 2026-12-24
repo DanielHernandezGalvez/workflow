@@ -1,5 +1,6 @@
 import { AppHeader } from "@/components/app-header";
 import { ProductivityCharts } from "@/components/productivity-charts";
+import { LABELS, PROJECT_TYPES } from "@/lib/constants";
 import { daysBetween, hoursFromMinutes } from "@/lib/format";
 import { getProductivityData } from "@/lib/queries";
 import { requireSession } from "@/lib/session";
@@ -133,10 +134,11 @@ export default async function ProductividadPage({
           </select>
           <select className="field" name="tipo" defaultValue={tipo}>
             <option value="">Todos los tipos</option>
-            <option value="landing">Landing</option>
-            <option value="sitio">Sitio</option>
-            <option value="ecommerce">Ecommerce</option>
-            <option value="correo">Correo</option>
+            {PROJECT_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {LABELS[type]}
+              </option>
+            ))}
           </select>
           <button className="btn btn-ghost col-span-2" type="submit">
             Filtrar

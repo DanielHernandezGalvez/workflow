@@ -8,6 +8,7 @@ export const CLIENT_STATUSES = [
 export const PROJECT_TYPES = [
   "landing",
   "sitio",
+  "rediseño",
   "ecommerce",
   "correo",
   "mantenimiento",
@@ -86,6 +87,14 @@ export const CHECKLISTS: Record<string, string[]> = {
     "Revisión con cliente",
     "Publicación y PDF",
   ],
+  rediseño: [
+    "Auditoría del sitio actual",
+    "Brief y objetivos",
+    "Diseño",
+    "Desarrollo",
+    "Revisión con cliente",
+    "Publicación y PDF",
+  ],
   ecommerce: [
     "Catálogo y pagos",
     "WooCommerce",
@@ -104,6 +113,7 @@ export const LABELS: Record<string, string> = {
   cerrado: "Cerrado",
   landing: "Landing",
   sitio: "Sitio",
+  rediseño: "Rediseño",
   ecommerce: "Ecommerce",
   correo: "Correo",
   brief: "Brief",

@@ -1,7 +1,7 @@
 import { createClientAction } from "@/app/actions";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AppHeader } from "@/components/app-header";
-import { PROJECT_TYPES } from "@/lib/constants";
+import { LABELS, PROJECT_TYPES } from "@/lib/constants";
 
 export default function NuevoClientePage() {
   return (
@@ -24,7 +24,7 @@ export default function NuevoClientePage() {
           <select className="field" name="projectType" defaultValue="sitio">
             {PROJECT_TYPES.map((type) => (
               <option key={type} value={type}>
-                {type}
+                {LABELS[type]}
               </option>
             ))}
           </select>

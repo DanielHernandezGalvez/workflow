@@ -163,6 +163,7 @@ export default async function ClienteFichaPage({
                   checklist={checklist}
                   techCatalog={techCatalog}
                   timerProjectId={timer?.projectId}
+                  userId={session.user.id}
                 />
               );
             })}
@@ -413,6 +414,7 @@ async function ProjectCard({
   checklist,
   techCatalog,
   timerProjectId,
+  userId,
 }: {
   project: Awaited<ReturnType<typeof getProjects>>[number];
   minutes: number;
@@ -420,8 +422,9 @@ async function ProjectCard({
   checklist: { item: string; done: boolean }[];
   techCatalog: { id: string; name: string }[];
   timerProjectId?: string;
+  userId: string;
 }) {
-  const selected = await getProjectTechnologies(project.id);
+  const selected = await getProjectTechnologies(userId, project.id);
   const selectedIds = new Set(selected.map((item) => item.id));
   const running = timerProjectId === project.id;
 

@@ -31,4 +31,5 @@ La frase de bóveda es distinta de la contraseña de login. Los accesos se cifra
 
 ## Documentación
 
-El proceso de creación está en [docs/proceso-creacion.md](docs/proceso-creacion.md).
+- Proceso de creación: [docs/proceso-creacion.md](docs/proceso-creacion.md)
+- Arquitectura, datos y patrones: [docs/arquitectura.md](docs/arquitectura.md)

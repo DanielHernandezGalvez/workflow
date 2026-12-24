@@ -70,12 +70,22 @@ Campos cifrados: `username_enc`, `password_enc`, `notes_enc`.
 
 ## 5. Patrones de diseño
 
+### Producto
+
 - **Expediente por cliente**: todo cuelga de la ficha.
 - **Captura rápida**: la bandeja recibe lo que llega por WhatsApp.
 - **Eisenhower por toque**: en tablet no se depende de arrastrar.
 - **Bóveda con frase aparte**: el login no abre los secretos.
 - **Timer por proyecto**: una sola sesión activa.
 - **Gráficas honestas**: un proyecto sin fechas u horas no entra al promedio.
+
+### Software
+
+- **Server Components + Server Actions** para leer y mutar.
+- **Data Access Layer** en `src/server`, un módulo por agregado.
+- **Fachada de lectura** en `src/lib/queries.ts`.
+- **Actions delgadas**: parsean FormData, piden sesión y delegan.
+- El detalle de capas, tablas y flujos está en `docs/arquitectura.md`.
 
 ## 6. Decisiones importantes
 
@@ -87,6 +97,7 @@ Campos cifrados: `username_enc`, `password_enc`, `notes_enc`.
 - **La IA no ve la bóveda**. El asistente quedó fuera de esta entrega.
 - **Productividad vive en Más** para cuidar la pantalla chica.
 - **Cache Components** se mantiene activo, como viene Next.js 16. Las lecturas de sesión van dentro de `Suspense`.
+- **DAL por agregado, sin Repository clásico**: Drizzle ya mapea las tablas. Separar `src/server` evita que páginas y actions hablen SQL, y deja la puerta abierta a una API o al asistente.
 
 ## 7. De idea a código
 
@@ -97,8 +108,10 @@ Campos cifrados: `username_enc`, `password_enc`, `notes_enc`.
 5. Se cifró la bóveda con scrypt + AES-256-GCM.
 6. Se agregaron fechas, matriz, bandeja, timer y tecnologías.
 7. Se agregaron juntas y gráficas.
+8. Se conectó Neon y Vercel, con ramas `main`, `pruebas` y `desarrollo`.
+9. Se extrajo la capa de acceso a datos por agregado y se documentó en `docs/arquitectura.md`.
 
-Cambio respecto al plan: la base de desarrollo local no es Neon todavía, por la sesión CLI vencida. El modelo y el ORM sí son los del plan.
+Cambio respecto al plan: la base de desarrollo local no es Neon todavía, por la sesión CLI vencida. El modelo y el ORM sí son los del plan. Después el desarrollo local pasó a la rama `desarrollo` de Neon.
 
 ## 8. Cómo medir después
 
