@@ -1,0 +1,10 @@
+{
+  "name": "Selftrack",
+  "short_name": "Selftrack",
+  "description": "Sistema de trabajo para Wolf Marketing 360",
+  "start_url": "/hoy",
+  "display": "standalone",
+  "background_color": "#f3efe6",
+  "theme_color": "#b4532a",
+  "lang": "es"
+}

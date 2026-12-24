@@ -1,0 +1,15 @@
+import { Suspense } from "react";
+import { BottomNav } from "@/components/bottom-nav";
+
+export const instant = false;
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-full pb-24">
+      {children}
+      <Suspense fallback={null}>
+        <BottomNav />
+      </Suspense>
+    </div>
+  );
+}

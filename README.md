@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Selftrack
 
-## Getting Started
+Sistema de trabajo personal para Wolf Marketing 360. Pensado para tablet o una ventana estrecha del navegador.
 
-First, run the development server:
+## Qué incluye
+
+- Hoy, clientes, matriz, fechas y bandeja
+- Ficha por cliente con accesos, recursos, juntas y tareas
+- Bóveda cifrada con frase aparte
+- Timer, horas manuales y tecnologías por proyecto
+- Gráficas de productividad
+
+## Arranque local
+
+1. Copia `.env.example` a `.env.local` y completa las variables.
+2. Levanta Postgres y aplica migraciones:
 
 ```bash
+npx drizzle-kit migrate
+npx tsx src/db/seed.ts
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. Abre [http://localhost:3000](http://localhost:3000) y crea tu cuenta.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+La base prevista es Neon. En local puede usarse Postgres con la misma URL en `DATABASE_URL` y `DATABASE_URL_UNPOOLED`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Bóveda
 
-## Learn More
+La frase de bóveda es distinta de la contraseña de login. Los accesos se cifran con AES-256-GCM. Al revelar un secreto, se oculta solo a los 15 segundos.
 
-To learn more about Next.js, take a look at the following resources:
+## Documentación
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+El proceso de creación está en [docs/proceso-creacion.md](docs/proceso-creacion.md).
