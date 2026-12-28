@@ -40,6 +40,12 @@ export function hoursFromMinutes(minutes: number) {
   return Math.round((minutes / 60) * 10) / 10;
 }
 
+export function formatDuration(minutes: number) {
+  if (minutes <= 0) return "0 min";
+  if (minutes < 60) return `${minutes} min`;
+  return `${hoursFromMinutes(minutes)} h`;
+}
+
 export function quadrantLabel(urgent: boolean, important: boolean) {
   if (urgent && important) return "Hacer ahora";
   if (!urgent && important) return "Planear";

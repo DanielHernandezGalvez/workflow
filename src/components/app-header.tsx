@@ -10,8 +10,8 @@ export function AppHeader({ title }: { title: string }) {
           </p>
           <h1 className="truncate text-xl font-semibold">{title}</h1>
         </div>
-        <Link href="/buscar" className="btn btn-ghost px-4 text-sm">
-          Buscar
+        <Link href="/tablero" className="btn btn-ghost px-4 text-sm">
+          Tablero
         </Link>
       </div>
     </header>

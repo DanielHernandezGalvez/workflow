@@ -1,33 +1,30 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { db, pool } from "@/db";
-import { clients, inboxItems, tasks, user } from "@/db/schema";
-import { createClientWithProject, getClient } from "@/server/clients";
-import { createInboxItem, getInbox, resolveInboxItem } from "@/server/inbox";
+import { databases, dates, pages, user } from "@/db/schema";
+import { createDatabase, createProperty, ensureWorkspace } from "@/server/databases";
+import { createDate, getUpcomingDates } from "@/server/dates";
 import {
-  createProject,
-  getProject,
-  getProjects,
-  toggleChecklistItem,
-  updateProject,
-} from "@/server/projects";
+  createRow,
+  getBoard,
+  moveRowStatus,
+  toggleRowDone,
+} from "@/server/rows";
 import {
   addManualTime,
   getRunningTimer,
-  getTimeEntries,
   startTimer,
   stopTimer,
 } from "@/server/timer";
-import { parseChecklist } from "@/server/checklist";
 
-const marker = `TEST-DAL-${Date.now()}`;
 
-describe("DAL por agregado", () => {
+const marker = `TEST-WS-${Date.now()}`;
+
+describe("DAL del espacio", () => {
   let userId = "";
-  let clientId = "";
-  let projectId = "";
-  const createdInboxIds: string[] = [];
-  const createdTaskTitles: string[] = [];
+  let databaseId = "";
+  let rowId = "";
+  let dateTitle = "";
 
   beforeAll(async () => {
     const [row] = await db.select({ id: user.id }).from(user).limit(1);
@@ -35,107 +32,81 @@ describe("DAL por agregado", () => {
       throw new Error("No hay usuario en la base para las pruebas de integración.");
     }
     userId = row.id;
+    const running = await getRunningTimer(userId);
+    if (running) await stopTimer(userId);
   });
 
   afterAll(async () => {
-    if (clientId) {
-      await db.delete(clients).where(eq(clients.id, clientId));
+    if (databaseId) {
+      await db.delete(databases).where(eq(databases.id, databaseId));
     }
-    for (const id of createdInboxIds) {
-      await db.delete(inboxItems).where(eq(inboxItems.id, id));
+    if (dateTitle) {
+      await db.delete(dates).where(eq(dates.title, dateTitle));
     }
-    for (const title of createdTaskTitles) {
-      await db.delete(tasks).where(eq(tasks.title, title));
-    }
+    await db.delete(pages).where(eq(pages.title, marker));
     await pool.end();
   });
 
-  it("crea cliente y proyecto rediseño en una transacción", async () => {
-    const client = await createClientWithProject(userId, {
-      name: marker,
-      projectName: `${marker} proyecto`,
-      projectType: "rediseño",
+  it("crea el espacio demo y una base con campos propios", async () => {
+    const workspace = await ensureWorkspace(userId);
+    expect(workspace.databases.length).toBeGreaterThan(0);
+
+    const database = await createDatabase(userId, { name: marker });
+    databaseId = database.id;
+    await createProperty(userId, {
+      databaseId,
+      name: "Cliente",
+      type: "text",
     });
-    clientId = client.id;
 
-    const stored = await getClient(userId, client.id);
-    expect(stored?.name).toBe(marker);
-
-    const projectRows = await getProjects(userId, client.id);
-    expect(projectRows).toHaveLength(1);
-    expect(projectRows[0]?.type).toBe("rediseño");
-    projectId = projectRows[0]!.id;
-
-    const checklist = parseChecklist(projectRows[0]!.checklist);
-    expect(checklist[0]?.item).toBe("Auditoría del sitio actual");
+    const board = await getBoard(userId, databaseId);
+    expect(board.properties.map((property) => property.name)).toEqual(
+      expect.arrayContaining(["Título", "Estado", "Hecho", "Tiempo", "Cliente"]),
+    );
   });
 
-  it("impide leer un proyecto con otro userId", async () => {
-    const foreign = await getProject("usuario-ajeno", projectId);
-    expect(foreign).toBeNull();
-    await expect(
-      updateProject("usuario-ajeno", projectId, {
-        name: "hack",
-        technologyIds: [],
-      }),
-    ).rejects.toThrow("Proyecto no encontrado.");
+  it("crea un post-it, lo mueve y lo marca hecho", async () => {
+    const row = await createRow(userId, databaseId, `${marker} postit`);
+    rowId = row.id;
+    let board = await getBoard(userId, databaseId);
+    const status = board.properties.find((property) => property.type === "select");
+    const doing = (board.optionsByProperty[status!.id] ?? []).find(
+      (option) => option.name === "Haciendo",
+    );
+    await moveRowStatus(userId, rowId, doing!.id);
+
+    board = await getBoard(userId, databaseId);
+    const moved = board.rows.find((item) => item.id === rowId);
+    expect(moved?.values[status!.id]?.textValue).toBe(doing!.id);
+
+    const done = await toggleRowDone(userId, rowId);
+    expect(done).toBe(true);
+    board = await getBoard(userId, databaseId);
+    const finished = board.rows.find((item) => item.id === rowId);
+    const doneProperty = board.properties.find((property) => property.type === "checkbox");
+    expect(finished?.values[doneProperty!.id]?.boolValue).toBe(true);
   });
 
-  it("marca un paso del checklist", async () => {
-    await toggleChecklistItem(userId, projectId, 0);
-    const project = await getProject(userId, projectId);
-    const checklist = parseChecklist(project?.checklist ?? null);
-    expect(checklist[0]?.done).toBe(true);
-  });
-
-  it("agrega un segundo proyecto al mismo cliente", async () => {
-    const extra = await createProject(userId, {
-      clientId,
-      name: `${marker} extra`,
-      type: "landing",
-    });
-    expect(extra.type).toBe("landing");
-  });
-
-  it("registra timer y horas manuales", async () => {
-    const running = await getRunningTimer(userId);
-    if (running) {
-      throw new Error(
-        "Hay un timer activo; deténlo antes de correr las pruebas de integración.",
-      );
-    }
-
-    await startTimer(userId, projectId);
-    expect((await getRunningTimer(userId))?.projectId).toBe(projectId);
+  it("registra timer y horas manuales en el post-it", async () => {
+    await startTimer(userId, rowId);
+    expect((await getRunningTimer(userId))?.rowId).toBe(rowId);
     await stopTimer(userId);
-    expect(await getRunningTimer(userId)).toBeNull();
+    await addManualTime(userId, { rowId, hours: 1, minutes: 15 });
 
-    await addManualTime(userId, {
-      projectId,
-      hours: 1,
-      minutes: 15,
-      note: marker,
-    });
-    const entries = await getTimeEntries(userId, projectId);
-    expect(entries.some((entry) => entry.minutes === 75)).toBe(true);
+    const board = await getBoard(userId, databaseId);
+    const item = board.rows.find((row) => row.id === rowId);
+    expect((item?.minutes ?? 0) >= 75).toBe(true);
   });
 
-  it("convierte un pendiente de bandeja en tarea", async () => {
-    const body = `${marker} pendiente`;
-    createdTaskTitles.push(body);
-    await createInboxItem(userId, body);
-    const open = await getInbox(userId);
-    const item = open.find((row) => row.body === body);
-    expect(item).toBeTruthy();
-    createdInboxIds.push(item!.id);
-
-    const converted = await resolveInboxItem(userId, item!.id, {
-      mode: "tarea",
-      clientId,
+  it("guarda una fecha de dominio", async () => {
+    dateTitle = `${marker} dominio`;
+    const occursOn = new Date().toISOString().slice(0, 10);
+    await createDate(userId, {
+      title: dateTitle,
+      kind: "dominio",
+      occursOn,
     });
-    expect(converted).toBe(true);
-
-    const remaining = await getInbox(userId);
-    expect(remaining.some((row) => row.id === item!.id)).toBe(false);
+    const upcoming = await getUpcomingDates(userId, 30);
+    expect(upcoming.some((item) => item.title === dateTitle)).toBe(true);
   });
 });

@@ -8,6 +8,41 @@
       "when": 1798138927380,
       "tag": "0000_faithful_blindfold",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798482124000,
+      "tag": "0001_workspace_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798482173514,
+      "tag": "0002_drop_old_time_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798482185392,
+      "tag": "0003_drop_legacy_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798482193716,
+      "tag": "0004_row_time_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798482201364,
+      "tag": "0005_simplify_dates",
+      "breakpoints": true
     }
   ]
 }

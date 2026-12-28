@@ -1,15 +1,7 @@
-import { db, pool } from "./index";
-import { technologies } from "./schema";
-import { TECHNOLOGY_CATALOG } from "../lib/constants";
+import { pool } from "./index";
 
 async function seed() {
-  const existing = await db.select().from(technologies);
-  if (existing.length === 0) {
-    await db.insert(technologies).values([...TECHNOLOGY_CATALOG]);
-    console.log("Catálogo de tecnologías creado.");
-  } else {
-    console.log("El catálogo de tecnologías ya existe.");
-  }
+  console.log("El espacio se crea al entrar cada usuario.");
 }
 
 seed()

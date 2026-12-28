@@ -3,22 +3,17 @@ import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AppHeader } from "@/components/app-header";
 import { DATE_KINDS, LABELS } from "@/lib/constants";
 import { addDaysISO, formatDate, todayISO } from "@/lib/format";
-import { getClients, getDates } from "@/lib/queries";
+import { getDates } from "@/lib/queries";
 import { requireSession } from "@/lib/session";
 
 export default async function FechasPage() {
   const session = await requireSession();
-  const [dateRows, clientRows] = await Promise.all([
-    getDates(session.user.id),
-    getClients(session.user.id),
-  ]);
+  const dateRows = await getDates(session.user.id);
   const start = todayISO();
   const end = addDaysISO(30);
   const upcoming = dateRows.filter(
     (item) => item.occursOn >= start && item.occursOn <= end,
   );
-  const clientName = (id?: string | null) =>
-    clientRows.find((client) => client.id === id)?.name;
 
   return (
     <>
@@ -34,10 +29,7 @@ export default async function FechasPage() {
                 {LABELS[item.kind] ?? item.kind}
               </p>
               <h2 className="font-semibold">{item.title}</h2>
-              <p className="text-sm text-muted">
-                {formatDate(item.occursOn)}
-                {item.clientId ? ` · ${clientName(item.clientId)}` : ""}
-              </p>
+              <p className="text-sm text-muted">{formatDate(item.occursOn)}</p>
             </article>
           ))
         )}
@@ -54,14 +46,6 @@ export default async function FechasPage() {
             {DATE_KINDS.map((kind) => (
               <option key={kind} value={kind}>
                 {LABELS[kind]}
-              </option>
-            ))}
-          </select>
-          <select className="field" name="clientId" defaultValue="">
-            <option value="">Sin cliente</option>
-            {clientRows.map((client) => (
-              <option key={client.id} value={client.id}>
-                {client.name}
               </option>
             ))}
           </select>

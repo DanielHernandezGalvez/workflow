@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const items = [
-  { href: "/hoy", label: "Hoy" },
-  { href: "/clientes", label: "Clientes" },
-  { href: "/matriz", label: "Matriz" },
+  { href: "/espacio", label: "Espacio" },
+  { href: "/tablero", label: "Tablero" },
+  { href: "/tiempo", label: "Tiempo" },
   { href: "/fechas", label: "Fechas" },
   { href: "/mas", label: "Más" },
 ];
@@ -19,7 +19,9 @@ export function BottomNav() {
       <ul className="mx-auto grid max-w-xl grid-cols-5 rounded-[28px] bg-card px-2 py-2">
         {items.map((item) => {
           const active =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
+            pathname === item.href ||
+            pathname.startsWith(`${item.href}/`) ||
+            (item.href === "/tablero" && pathname.startsWith("/bases/"));
           return (
             <li key={item.href}>
               <Link

@@ -110,6 +110,7 @@ Campos cifrados: `username_enc`, `password_enc`, `notes_enc`.
 7. Se agregaron juntas y gráficas.
 8. Se conectó Neon y Vercel, con ramas `main`, `pruebas` y `desarrollo`.
 9. Se extrajo la capa de acceso a datos por agregado y se documentó en `docs/arquitectura.md`.
+10. Tras probar el expediente, Selftrack pasó a un espacio tipo Notion con post-its, campos propios y tiempo por ítem. Se conservaron las fechas.
 
 Cambio respecto al plan: la base de desarrollo local no es Neon todavía, por la sesión CLI vencida. El modelo y el ORM sí son los del plan. Después el desarrollo local pasó a la rama `desarrollo` de Neon.
 

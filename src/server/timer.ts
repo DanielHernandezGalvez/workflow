@@ -2,20 +2,20 @@ import "server-only";
 
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { timeEntries } from "@/db/schema";
-import { requireProject } from "@/server/projects";
+import { rows, timeEntries } from "@/db/schema";
+import { requireRow } from "@/server/rows";
 
 function elapsedMinutes(startedAt: Date) {
   return Math.max(1, Math.round((Date.now() - startedAt.getTime()) / 60000));
 }
 
-export async function getTimeEntries(userId: string, projectId?: string) {
+export async function getTimeEntries(userId: string, rowId?: string) {
   return db
     .select()
     .from(timeEntries)
     .where(
-      projectId
-        ? and(eq(timeEntries.userId, userId), eq(timeEntries.projectId, projectId))
+      rowId
+        ? and(eq(timeEntries.userId, userId), eq(timeEntries.rowId, rowId))
         : eq(timeEntries.userId, userId),
     )
     .orderBy(desc(timeEntries.startedAt));
@@ -30,19 +30,20 @@ export async function getRunningTimer(userId: string) {
   return entry ?? null;
 }
 
-export async function minutesByProject(userId: string) {
-  return db
+export async function getTodayMinutes(userId: string) {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const [result] = await db
     .select({
-      projectId: timeEntries.projectId,
       minutes: sql<number>`coalesce(sum(${timeEntries.minutes}), 0)`,
     })
     .from(timeEntries)
-    .where(eq(timeEntries.userId, userId))
-    .groupBy(timeEntries.projectId);
+    .where(eq(timeEntries.userId, userId));
+  return Number(result?.minutes ?? 0);
 }
 
-export async function startTimer(userId: string, projectId: string) {
-  await requireProject(userId, projectId);
+export async function startTimer(userId: string, rowId: string) {
+  await requireRow(userId, rowId);
 
   await db.transaction(async (tx) => {
     const running = await tx
@@ -59,7 +60,7 @@ export async function startTimer(userId: string, projectId: string) {
 
     await tx.insert(timeEntries).values({
       userId,
-      projectId,
+      rowId,
       startedAt: new Date(),
       source: "timer",
     });
@@ -79,13 +80,13 @@ export async function stopTimer(userId: string) {
 export async function addManualTime(
   userId: string,
   input: {
-    projectId: string;
+    rowId: string;
     hours: number;
     minutes: number;
     note?: string | null;
   },
 ) {
-  await requireProject(userId, input.projectId);
+  await requireRow(userId, input.rowId);
   const total = Math.round(input.hours * 60 + input.minutes);
   if (total <= 0) {
     throw new Error("Indica horas o minutos mayores a cero.");
@@ -94,11 +95,20 @@ export async function addManualTime(
   const startedAt = new Date();
   await db.insert(timeEntries).values({
     userId,
-    projectId: input.projectId,
+    rowId: input.rowId,
     startedAt,
     endedAt: startedAt,
     minutes: total,
     source: "manual",
     note: input.note,
   });
+}
+
+export async function getTimerRowTitle(userId: string, rowId: string) {
+  const [row] = await db
+    .select()
+    .from(rows)
+    .where(and(eq(rows.userId, userId), eq(rows.id, rowId)))
+    .limit(1);
+  return row ?? null;
 }

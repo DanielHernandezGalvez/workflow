@@ -134,6 +134,26 @@ input[type="datetime-local"].field {
   padding: 0.35rem 0.8rem;
 }
 
+.postit {
+  color: #1d242c;
+  border-radius: 6px 18px 18px 18px;
+  padding: 1rem;
+  box-shadow: none;
+}
+
+.postit .chip,
+.postit .btn-ghost,
+.postit .field {
+  background: rgb(255 255 255 / 0.55);
+  color: #1d242c;
+  border-color: rgb(29 36 44 / 0.15);
+}
+
+.postit .btn-primary {
+  background: #08343c;
+  color: #f3f6f8;
+}
+
 .skeleton {
   background: #3a424c;
   animation: skeleton-pulse 1.2s ease-in-out infinite;

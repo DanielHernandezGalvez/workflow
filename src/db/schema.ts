@@ -59,63 +59,84 @@ export const verification = pgTable("verification", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const clients = pgTable("clients", {
+export const pages = pgTable("pages", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  name: text("name").notNull(),
-  status: text("status").notNull().default("activo"),
-  contactName: text("contact_name"),
-  phone: text("phone"),
-  email: text("email"),
-  whatsappUrl: text("whatsapp_url"),
-  collaboratorNotes: text("collaborator_notes"),
+  parentId: uuid("parent_id"),
+  title: text("title").notNull(),
+  icon: text("icon"),
   notes: text("notes"),
-  lastOpenedAt: timestamp("last_opened_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const projects = pgTable("projects", {
+export const databases = pgTable("databases", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  clientId: uuid("client_id")
-    .notNull()
-    .references(() => clients.id, { onDelete: "cascade" }),
+  pageId: uuid("page_id").references(() => pages.id, { onDelete: "set null" }),
   name: text("name").notNull(),
-  type: text("type").notNull().default("sitio"),
-  status: text("status").notNull().default("brief"),
-  liveUrl: text("live_url"),
-  stagingUrl: text("staging_url"),
-  hosting: text("hosting"),
-  domain: text("domain"),
-  checklist: text("checklist"),
-  startedAt: date("started_at"),
-  deliveredAt: date("delivered_at"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
-export const technologies = pgTable("technologies", {
+export const properties = pgTable("properties", {
   id: uuid("id").defaultRandom().primaryKey(),
-  slug: text("slug").notNull().unique(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  databaseId: uuid("database_id")
+    .notNull()
+    .references(() => databases.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
+  type: text("type").notNull(),
+  position: integer("position").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const projectTechnologies = pgTable(
-  "project_technologies",
+export const propertyOptions = pgTable("property_options", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  propertyId: uuid("property_id")
+    .notNull()
+    .references(() => properties.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  color: text("color"),
+  position: integer("position").notNull().default(0),
+});
+
+export const rows = pgTable("rows", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  databaseId: uuid("database_id")
+    .notNull()
+    .references(() => databases.id, { onDelete: "cascade" }),
+  position: integer("position").notNull().default(0),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const rowValues = pgTable(
+  "row_values",
   {
-    projectId: uuid("project_id")
+    rowId: uuid("row_id")
       .notNull()
-      .references(() => projects.id, { onDelete: "cascade" }),
-    technologyId: uuid("technology_id")
+      .references(() => rows.id, { onDelete: "cascade" }),
+    propertyId: uuid("property_id")
       .notNull()
-      .references(() => technologies.id, { onDelete: "cascade" }),
+      .references(() => properties.id, { onDelete: "cascade" }),
+    textValue: text("text_value"),
+    numberValue: integer("number_value"),
+    boolValue: boolean("bool_value"),
   },
-  (table) => [primaryKey({ columns: [table.projectId, table.technologyId] })],
+  (table) => [primaryKey({ columns: [table.rowId, table.propertyId] })],
 );
 
 export const timeEntries = pgTable("time_entries", {
@@ -123,9 +144,9 @@ export const timeEntries = pgTable("time_entries", {
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  projectId: uuid("project_id")
+  rowId: uuid("row_id")
     .notNull()
-    .references(() => projects.id, { onDelete: "cascade" }),
+    .references(() => rows.id, { onDelete: "cascade" }),
   startedAt: timestamp("started_at").notNull(),
   endedAt: timestamp("ended_at"),
   minutes: integer("minutes"),
@@ -134,118 +155,15 @@ export const timeEntries = pgTable("time_entries", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
-export const credentials = pgTable("credentials", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  clientId: uuid("client_id")
-    .notNull()
-    .references(() => clients.id, { onDelete: "cascade" }),
-  projectId: uuid("project_id").references(() => projects.id, {
-    onDelete: "set null",
-  }),
-  kind: text("kind").notNull().default("otro"),
-  label: text("label").notNull(),
-  url: text("url"),
-  usernameEnc: text("username_enc"),
-  passwordEnc: text("password_enc"),
-  notesEnc: text("notes_enc"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
-
-export const resources = pgTable("resources", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  clientId: uuid("client_id")
-    .notNull()
-    .references(() => clients.id, { onDelete: "cascade" }),
-  projectId: uuid("project_id").references(() => projects.id, {
-    onDelete: "set null",
-  }),
-  kind: text("kind").notNull().default("otro"),
-  title: text("title").notNull(),
-  url: text("url"),
-  notes: text("notes"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const meetings = pgTable("meetings", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  clientId: uuid("client_id")
-    .notNull()
-    .references(() => clients.id, { onDelete: "cascade" }),
-  title: text("title").notNull(),
-  heldAt: timestamp("held_at").notNull(),
-  transcript: text("transcript"),
-  summary: text("summary"),
-  agreements: text("agreements"),
-  recordingUrl: text("recording_url"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const tasks = pgTable("tasks", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  clientId: uuid("client_id").references(() => clients.id, {
-    onDelete: "set null",
-  }),
-  projectId: uuid("project_id").references(() => projects.id, {
-    onDelete: "set null",
-  }),
-  title: text("title").notNull(),
-  notes: text("notes"),
-  urgent: boolean("urgent").notNull().default(false),
-  important: boolean("important").notNull().default(true),
-  status: text("status").notNull().default("abierta"),
-  waitingOnClient: boolean("waiting_on_client").notNull().default(false),
-  dueAt: date("due_at"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-});
-
 export const dates = pgTable("dates", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id")
     .notNull()
     .references(() => user.id, { onDelete: "cascade" }),
-  clientId: uuid("client_id").references(() => clients.id, {
-    onDelete: "cascade",
-  }),
-  projectId: uuid("project_id").references(() => projects.id, {
-    onDelete: "set null",
-  }),
   kind: text("kind").notNull(),
   title: text("title").notNull(),
   occursOn: date("occurs_on").notNull(),
   recurrence: text("recurrence").notNull().default("none"),
   notes: text("notes"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const inboxItems = pgTable("inbox_items", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-  body: text("body").notNull(),
-  status: text("status").notNull().default("abierta"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
-
-export const vaultProfiles = pgTable("vault_profiles", {
-  userId: text("user_id")
-    .primaryKey()
-    .references(() => user.id, { onDelete: "cascade" }),
-  salt: text("salt").notNull(),
-  verifier: text("verifier").notNull(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });

@@ -5,15 +5,11 @@ import { db } from "@/db";
 import { dates } from "@/db/schema";
 import { addDaysISO, todayISO } from "@/lib/format";
 
-export async function getDates(userId: string, clientId?: string) {
+export async function getDates(userId: string) {
   return db
     .select()
     .from(dates)
-    .where(
-      clientId
-        ? and(eq(dates.userId, userId), eq(dates.clientId, clientId))
-        : eq(dates.userId, userId),
-    )
+    .where(eq(dates.userId, userId))
     .orderBy(asc(dates.occursOn));
 }
 
@@ -37,8 +33,6 @@ export async function createDate(
     title: string;
     kind?: string;
     occursOn: string;
-    clientId?: string | null;
-    projectId?: string | null;
     recurrence?: string;
     notes?: string | null;
   },
@@ -46,10 +40,8 @@ export async function createDate(
   await db.insert(dates).values({
     userId,
     title: input.title,
-    kind: input.kind || "entrega",
+    kind: input.kind || "dominio",
     occursOn: input.occursOn,
-    clientId: input.clientId,
-    projectId: input.projectId,
     recurrence: input.recurrence || "none",
     notes: input.notes,
   });

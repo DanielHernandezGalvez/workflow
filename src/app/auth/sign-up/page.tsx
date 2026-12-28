@@ -25,7 +25,7 @@ export default function SignUpPage() {
       return;
     }
     toast("Cuenta creada.", "success");
-    router.push("/hoy");
+    router.push("/espacio");
     router.refresh();
   }
 

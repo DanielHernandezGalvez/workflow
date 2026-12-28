@@ -29,7 +29,7 @@ export default function SignInPage() {
       return;
     }
     toast("Sesión iniciada.", "success");
-    router.push("/hoy");
+    router.push("/espacio");
     router.refresh();
   }
 
