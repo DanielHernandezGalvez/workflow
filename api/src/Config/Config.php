@@ -15,7 +15,9 @@ final class Config
 
     public static function load(?string $path = null): self
     {
-        $home = getenv('HOME') ?: '';
+        $home = getenv('HOME') ?: (string) ($_SERVER['HOME'] ?? '');
+        $documentRoot = (string) ($_SERVER['DOCUMENT_ROOT'] ?? '');
+        $accountHome = $documentRoot !== '' ? dirname($documentRoot, 4) : '';
         $candidates = array_filter([
             $path,
             getenv('DEVOPS_ENV_FILE') ?: null,
@@ -23,6 +25,8 @@ final class Config
             dirname(__DIR__, 4) . '/config/env.php',
             $home !== '' ? $home . '/config/env.php' : null,
             $home !== '' ? $home . '/env.php' : null,
+            $accountHome !== '' ? $accountHome . '/config/env.php' : null,
+            $accountHome !== '' ? $accountHome . '/env.php' : null,
         ]);
 
         foreach ($candidates as $candidate) {
