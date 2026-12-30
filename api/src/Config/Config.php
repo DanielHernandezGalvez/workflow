@@ -22,6 +22,7 @@ final class Config
             dirname(__DIR__, 3) . '/config/env.php',
             dirname(__DIR__, 4) . '/config/env.php',
             $home !== '' ? $home . '/config/env.php' : null,
+            $home !== '' ? $home . '/env.php' : null,
         ]);
 
         foreach ($candidates as $candidate) {
