@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+const { title = 'DevOps Studio', current = 'dashboard' } = Astro.props;
+const items = [
+  { id: 'dashboard', href: '/dashboard', icon: 'space_dashboard', label: 'Dashboard' },
+  { id: 'clientes', href: '/clientes', icon: 'groups', label: 'Clientes' },
+  { id: 'tareas', href: '/tareas', icon: 'timer', label: 'Tareas y Tiempos' },
+  { id: 'calendario', href: '/calendario', icon: 'calendar_month', label: 'Calendario' },
+  { id: 'ideas', href: '/ideas', icon: 'lightbulb', label: 'Ideas y Notas' },
+  { id: 'ajustes', href: '/ajustes', icon: 'settings', label: 'Ajustes' },
+];
+---
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Mono&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen bg-surface text-on-surface antialiased">
+    <div class="min-h-screen flex bg-surface">
+      <aside class="hidden md:flex w-[68px] xl:w-[240px] shrink-0 bg-surface-container-low border-r border-outline-variant flex-col justify-between py-4 px-2 xl:px-3">
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center gap-2 px-2">
+            <div class="w-8 h-8 rounded bg-surface-container-high border border-outline-variant flex items-center justify-center text-accent">
+              <span class="material-symbols-outlined text-[18px]">terminal</span>
+            </div>
+            <div class="hidden xl:flex flex-col">
+              <span class="text-[13px] font-semibold">DevOps Studio</span>
+              <span id="user-name" class="text-[12px] text-outline">Operador</span>
+            </div>
+          </div>
+          <nav class="flex flex-col gap-1">
+            {items.map((item) => (
+              <a href={item.href} class={`flex items-center gap-3 px-2 py-2 rounded ${current === item.id ? 'bg-surface-container-high text-on-surface border border-outline-variant' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'}`}>
+                <span class={`material-symbols-outlined text-[18px] ${current === item.id ? 'text-accent' : ''}`}>{item.icon}</span>
+                <span class="hidden xl:inline text-[13px] font-medium">{item.label}</span>
+              </a>
+            ))}
+          </nav>
+        </div>
+        <button id="lock-session" class="flex items-center justify-center xl:justify-start gap-2 px-2 py-2 text-on-surface-variant hover:text-on-surface" type="button">
+          <span class="material-symbols-outlined text-[18px]">lock</span>
+          <span class="hidden xl:inline text-[12px]">Bloquear</span>
+        </button>
+      </aside>
+
+      <div class="flex-1 min-w-0 flex flex-col">
+        <header class="h-14 px-4 xl:px-6 border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-4">
+          <div class="flex items-center gap-2 w-full max-w-md bg-surface border border-outline-variant rounded px-3 py-1.5">
+            <span class="material-symbols-outlined text-[16px] text-outline">search</span>
+            <input id="global-search" type="search" placeholder="Buscar clientes, tareas o notas..." class="w-full bg-transparent border-none p-0 text-[13px] focus:outline-none" />
+            <kbd class="font-mono text-[12px] text-outline bg-surface-container-high px-1 rounded border border-outline-variant">Ctrl+K</kbd>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <div id="timer-widget" class="hidden items-center gap-3 px-3 py-1.5 rounded bg-surface-container-high border border-outline-variant">
+              <span class="w-2 h-2 rounded-full bg-success"></span>
+              <span id="timer-label" class="text-[12px]"></span>
+              <span id="timer-clock" class="font-mono text-[12px] tabular-nums border-l border-outline-variant pl-2">00:00:00</span>
+              <button id="timer-stop" class="text-danger" type="button" aria-label="Detener cronómetro">
+                <span class="material-symbols-outlined text-[16px]">stop</span>
+              </button>
+            </div>
+            <a href="/ideas" class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-primary text-on-primary text-[12px] font-medium">+ Nueva idea</a>
+          </div>
+        </header>
+        <main class="flex-1 p-4 xl:p-6 pb-20 md:pb-6">
+          <slot />
+        </main>
+        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-surface-container-low border-t border-outline-variant flex justify-around py-2">
+          {items.map((item) => (
+            <a href={item.href} class={`flex flex-col items-center text-[10px] ${current === item.id ? 'text-accent' : 'text-on-surface-variant'}`}>
+              <span class="material-symbols-outlined text-[18px]">{item.icon}</span>
+              {item.label.split(' ')[0]}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </div>
+    <div id="search-panel" class="hidden fixed inset-0 bg-black/50 z-40" >
+      <div class="max-w-xl mx-auto mt-24 bg-surface-container border border-outline-variant rounded p-4">
+        <input id="search-panel-input" class="w-full bg-surface border border-outline-variant rounded px-3 py-2 mb-3" placeholder="Buscar..." />
+        <div id="search-results" class="flex flex-col gap-2 text-sm"></div>
+      </div>
+    </div>
+    <script>
+      import { bootShell } from '../scripts/shell.js';
+      bootShell();
+    </script>
+  </body>
+</html>

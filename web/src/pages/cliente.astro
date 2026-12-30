@@ -1,0 +1,119 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+---
+<AppLayout title="Ficha del cliente" current="clientes">
+  <div id="client-head" class="mb-4"></div>
+  <div class="flex gap-4 border-b border-outline-variant mb-4 text-[13px]">
+    <button data-tab="resumen" class="pb-2">Resumen</button>
+    <button data-tab="proyectos" class="pb-2">Proyectos y Tareas</button>
+    <button data-tab="boveda" class="pb-2 border-b-2 border-accent">Accesos</button>
+    <button data-tab="contenido" class="pb-2">Contenido y Archivos</button>
+    <button data-tab="renovaciones" class="pb-2">Renovaciones</button>
+  </div>
+  <section id="panel"></section>
+  <script>
+    import { api, toast } from '../scripts/api.js';
+
+    const id = new URLSearchParams(location.search).get('id');
+    let detail = (await api('/clients/' + id)).data;
+    let vaultToken = sessionStorage.getItem('vault_token');
+
+    function renderHead() {
+      const client = detail.client;
+      document.getElementById('client-head').innerHTML = `
+        <a href="/clientes" class="text-[12px] text-on-surface-variant">← Clientes</a>
+        <h1 class="text-[22px] font-semibold">${client.company || client.name}</h1>
+        <p class="text-[13px] text-on-surface-variant">${client.primary_domain || ''} · ${client.service || ''} · ${client.status}</p>
+      `;
+    }
+
+    function render(tab) {
+      document.querySelectorAll('[data-tab]').forEach((button) => {
+        button.classList.toggle('border-b-2', button.dataset.tab === tab);
+        button.classList.toggle('border-accent', button.dataset.tab === tab);
+      });
+      const panel = document.getElementById('panel');
+      if (tab === 'resumen') {
+        panel.innerHTML = `<div class="bg-surface-container border border-outline-variant rounded p-4 text-[13px] text-on-surface-variant">${detail.client.notes || 'Sin notas'}</div>`;
+      }
+      if (tab === 'proyectos') {
+        panel.innerHTML = detail.tasks.map((task) => `
+          <div class="flex items-center justify-between py-3 border-b border-outline-variant">
+            <div><p class="font-semibold text-[13px]">${task.title}</p><p class="text-[12px] text-on-surface-variant">${task.category_name || ''} · ${task.status}</p></div>
+            <button data-start="${task.id}" class="px-2 py-1 rounded border border-outline-variant text-[12px]" type="button">Play</button>
+          </div>
+        `).join('') + `<form id="task-form" class="mt-4 flex gap-2"><input name="title" placeholder="Nueva tarea" class="flex-1 px-3 py-2 rounded bg-surface border border-outline-variant" /><input type="hidden" name="project_id" value="${detail.projects[0]?.id || ''}" /><button class="px-3 py-2 rounded bg-primary text-white text-[12px]">Crear</button></form>`;
+      }
+      if (tab === 'boveda') {
+        panel.innerHTML = detail.credentials.map((item) => `
+          <div class="flex items-center justify-between gap-3 py-3 border-b border-outline-variant">
+            <div><p class="font-semibold text-[13px]">${item.label}</p><p class="text-[12px] text-on-surface-variant">${item.username || ''}</p></div>
+            <div class="flex gap-2">
+              <button data-reveal="${item.id}" class="px-2 py-1 rounded border border-outline-variant text-[12px]" type="button">Revelar</button>
+            </div>
+          </div>
+        `).join('') + `<form id="cred-form" class="mt-4 grid gap-2"><input name="label" placeholder="Etiqueta" class="px-3 py-2 rounded bg-surface border border-outline-variant" /><input name="username" placeholder="Usuario" class="px-3 py-2 rounded bg-surface border border-outline-variant" /><input name="secret" placeholder="Contraseña" class="px-3 py-2 rounded bg-surface border border-outline-variant" /><button class="px-3 py-2 rounded bg-primary text-white text-[12px]">Guardar acceso</button></form><p id="revealed" class="mt-3 font-mono text-[13px]"></p>`;
+      }
+      if (tab === 'contenido') {
+        panel.innerHTML = detail.resources.map((item) => `<p class="py-2 border-b border-outline-variant text-[13px]"><a class="text-accent" href="${item.url || '#'}">${item.title}</a> · ${item.notes || ''}</p>`).join('') + `<form id="res-form" class="mt-4 grid gap-2"><input name="title" placeholder="Título" class="px-3 py-2 rounded bg-surface border border-outline-variant" /><input name="url" placeholder="URL" class="px-3 py-2 rounded bg-surface border border-outline-variant" /><button class="px-3 py-2 rounded bg-primary text-white text-[12px]">Añadir recurso</button></form>`;
+      }
+      if (tab === 'renovaciones') {
+        panel.innerHTML = detail.events.map((item) => `<p class="py-2 border-b border-outline-variant text-[13px]">${item.title} · ${item.due_at}</p>`).join('') || '<p class="text-on-surface-variant">Sin renovaciones</p>';
+      }
+      bind(tab);
+    }
+
+    function bind(tab) {
+      document.querySelectorAll('[data-start]').forEach((button) => button.addEventListener('click', async () => {
+        try { await api('/time/start', { method: 'POST', body: { task_id: Number(button.dataset.start) } }); toast('Cronómetro iniciado'); }
+        catch (error) { toast(error.message, false); }
+      }));
+      document.getElementById('task-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const body = Object.fromEntries(new FormData(event.target));
+        if (!body.project_id) {
+          const project = await api('/projects', { method: 'POST', body: { client_id: Number(id), title: 'Proyecto principal', type: 'maintenance' } });
+          body.project_id = project.data.id;
+        }
+        await api('/tasks', { method: 'POST', body });
+        detail = (await api('/clients/' + id)).data;
+        render('proyectos');
+      });
+      document.getElementById('cred-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        await api(`/clients/${id}/credentials`, { method: 'POST', body: Object.fromEntries(new FormData(event.target)) });
+        detail = (await api('/clients/' + id)).data;
+        render('boveda');
+      });
+      document.getElementById('res-form')?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        await api(`/clients/${id}/resources`, { method: 'POST', body: Object.fromEntries(new FormData(event.target)) });
+        detail = (await api('/clients/' + id)).data;
+        render('contenido');
+      });
+      document.querySelectorAll('[data-reveal]').forEach((button) => button.addEventListener('click', async () => {
+        try {
+          if (!vaultToken) {
+            const password = prompt('Contraseña maestra');
+            const totp = prompt('Código 2FA');
+            const reauth = await api('/auth/reauth', { method: 'POST', body: { password, totp } });
+            vaultToken = reauth.vault_token;
+            sessionStorage.setItem('vault_token', vaultToken);
+          }
+          const revealed = await api(`/credentials/${button.dataset.reveal}/reveal?vault_token=${encodeURIComponent(vaultToken)}`);
+          const box = document.getElementById('revealed');
+          box.textContent = revealed.data.secret;
+          setTimeout(() => { box.textContent = ''; }, 15000);
+        } catch (error) {
+          vaultToken = null;
+          sessionStorage.removeItem('vault_token');
+          toast(error.message, false);
+        }
+      }));
+    }
+
+    document.querySelectorAll('[data-tab]').forEach((button) => button.addEventListener('click', () => render(button.dataset.tab)));
+    renderHead();
+    render('boveda');
+  </script>
+</AppLayout>

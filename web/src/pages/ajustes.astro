@@ -1,0 +1,55 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+---
+<AppLayout title="Ajustes y Seguridad" current="ajustes">
+  <h1 class="text-[22px] font-semibold mb-2">Ajustes y Seguridad</h1>
+  <p class="text-[13px] text-on-surface-variant mb-6">Bóveda, alertas, categorías y respaldos.</p>
+  <form id="settings-form" class="bg-surface-container border border-outline-variant rounded p-4 grid md:grid-cols-2 gap-3 mb-4"></form>
+  <section class="bg-surface-container border border-outline-variant rounded p-4 mb-4">
+    <h2 class="font-semibold mb-3">Catálogo de categorías</h2>
+    <div id="categories" class="flex flex-wrap gap-2 mb-3"></div>
+    <form id="cat-form" class="flex gap-2">
+      <input name="name" class="px-3 py-2 rounded bg-surface border border-outline-variant" placeholder="Nueva categoría" />
+      <button class="px-3 py-2 rounded bg-primary text-white text-[12px]">Añadir</button>
+    </form>
+  </section>
+  <button id="export" class="px-3 py-2 rounded bg-surface-container-high border border-outline-variant text-[13px]" type="button">Exportar JSON</button>
+  <script>
+    import { api, toast } from '../scripts/api.js';
+    const settings = (await api('/settings')).data;
+    document.getElementById('settings-form').innerHTML = `
+      <label class="text-[12px]">Meta diaria <input name="daily_goal_hours" value="${settings.daily_goal_hours}" class="mt-1 w-full px-3 py-2 rounded bg-surface border border-outline-variant" /></label>
+      <label class="text-[12px]">Bloqueo bóveda (min) <input name="vault_lock_minutes" value="${settings.vault_lock_minutes}" class="mt-1 w-full px-3 py-2 rounded bg-surface border border-outline-variant" /></label>
+      <label class="text-[12px]">Aviso preventivo <input name="alert_preventive_days" value="${settings.alert_preventive_days}" class="mt-1 w-full px-3 py-2 rounded bg-surface border border-outline-variant" /></label>
+      <label class="text-[12px]">Aviso ámbar <input name="alert_warning_days" value="${settings.alert_warning_days}" class="mt-1 w-full px-3 py-2 rounded bg-surface border border-outline-variant" /></label>
+      <label class="text-[12px]">Aviso crítico <input name="alert_critical_days" value="${settings.alert_critical_days}" class="mt-1 w-full px-3 py-2 rounded bg-surface border border-outline-variant" /></label>
+      <label class="text-[12px]">Correo de alertas <input name="reminder_email" value="${settings.reminder_email || ''}" class="mt-1 w-full px-3 py-2 rounded bg-surface border border-outline-variant" /></label>
+      <button class="px-3 py-2 rounded bg-primary text-white text-[13px] w-fit">Guardar</button>
+    `;
+    document.getElementById('settings-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      await api('/settings', { method: 'PATCH', body: Object.fromEntries(new FormData(event.target)) });
+      toast('Ajustes guardados');
+    });
+    async function loadCats() {
+      const { data } = await api('/categories');
+      document.getElementById('categories').innerHTML = data.map((item) => `<span class="px-2 py-1 rounded bg-surface-container-highest text-[12px]">${item.name} · ${item.task_count}</span>`).join('');
+    }
+    document.getElementById('cat-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      await api('/categories', { method: 'POST', body: Object.fromEntries(new FormData(event.target)) });
+      event.target.reset();
+      loadCats();
+    });
+    document.getElementById('export').addEventListener('click', async () => {
+      const payload = await api('/settings/export');
+      const blob = new Blob([JSON.stringify(payload.data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'devops-studio-backup.json';
+      link.click();
+    });
+    await loadCats();
+  </script>
+</AppLayout>

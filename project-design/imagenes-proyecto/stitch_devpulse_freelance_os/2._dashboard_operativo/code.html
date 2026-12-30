@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Operativo — DevOps Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#6366F1',
+        'accent-text': '#8083FF',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#2F2EBE',
+        'on-primary-container': '#E1E0FF',
+        'surface': '#0D0E12',
+        'surface-container-low': '#12131A',
+        'surface-container': '#15171E',
+        'surface-container-high': '#1C1F29',
+        'surface-container-highest': '#262934',
+        'on-surface': '#F0F0FA',
+        'on-surface-variant': '#AAAAB4',
+        'outline': '#8F9099',
+        'outline-variant': '#262934',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'warning': '#EE9800',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'danger': '#FF5451',
+        'on-danger': '#410004',
+        'danger-container': '#68000A',
+        'on-danger-container': '#FFB3AD',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Sidebar -->
+    <aside class="w-[240px] shrink-0 bg-surface-container-low border-r border-outline-variant min-h-[1024px] flex flex-col justify-between p-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between px-sm py-xs">
+          <div class="flex items-center gap-sm">
+            <div class="w-7 h-7 rounded-sm bg-surface-container-high border border-outline-variant flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">terminal</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">DevOps Studio</span>
+              <span class="font-label text-label-sm text-outline" data-design-text-token="label-sm">Mateo Silva</span>
+            </div>
+          </div>
+          <button type="button" aria-label="Colapsar barra lateral" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span>
+          </button>
+        </div>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-xs">
+          <a href="../dashboard/DashboardOperativo.html" aria-current="page" class="flex items-center gap-md px-sm py-sm rounded-sm bg-surface-container-high text-on-surface border border-outline-variant">
+            <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">space_dashboard</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../clientes/ClientesDirectorio.html" class="flex items-center gap-md px-sm py-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">groups</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Clientes</span>
+          </a>
+          <a href="../tareas-tiempos/TareasYTiempos.html" class="flex items-center gap-md px-sm py-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">timer</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Tareas y Tiempos</span>
+          </a>
+          <a href="../calendario/CalendarioRenovaciones.html" class="flex items-center gap-md px-sm py-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">calendar_month</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Calendario</span>
+          </a>
+          <a href="../ideas-notas/IdeasYNotas.html" class="flex items-center gap-md px-sm py-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lightbulb</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Ideas y Notas</span>
+          </a>
+          <a href="../ajustes/AjustesYSeguridad.html" class="flex items-center gap-md px-sm py-sm rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Ajustes</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-md border-t border-outline-variant flex items-center justify-between px-sm">
+        <span class="font-label text-label-sm text-on-surface-variant flex items-center gap-xs" data-design-text-token="label-sm">
+          <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+          Respaldo al día
+        </span>
+        <a href="../login/LoginBloqueoSesion.html" aria-label="Bloquear sesión" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Persistent Top Bar -->
+      <header class="h-14 px-xl border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-lg shrink-0">
+        <div class="flex items-center gap-sm w-full max-w-md bg-surface border border-outline-variant rounded-sm px-md py-xs">
+          <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">search</span>
+          <input type="search" placeholder="Buscar clientes, tareas o bóveda..." class="w-full bg-transparent border-none p-0 text-on-surface placeholder-outline font-body text-body-md focus:ring-0 focus:outline-none">
+          <kbd class="font-mono text-mono-sm text-outline bg-surface-container-high px-xs rounded-xs border border-outline-variant shrink-0">Ctrl+K</kbd>
+        </div>
+
+        <div class="flex items-center gap-md shrink-0">
+          <!-- Floating Active Timer Widget -->
+          <div class="flex items-center gap-md px-md py-xs rounded-sm bg-surface-container-high border border-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <div class="flex items-center gap-xs">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Optimización LCP</span>
+              <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">· Café Bruma</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums pl-xs border-l border-outline-variant" data-design-text-token="mono-sm">01:42:18</span>
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Pausar cronómetro" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pause</span>
+              </button>
+              <button type="button" aria-label="Detener cronómetro" class="p-xs rounded-xs text-danger hover:bg-danger-container cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop</span>
+              </button>
+            </div>
+          </div>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-sm bg-primary text-on-primary hover:bg-accent transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Nueva idea</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-xl flex flex-col gap-xl">
+        <div class="flex items-center justify-between gap-lg">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Inicio operativo</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Martes, 29 de diciembre · Resumen de ejecución y renovaciones</p>
+          </div>
+          <a href="../tareas-tiempos/TareasYTiempos.html" class="inline-flex items-center gap-xs px-md py-sm rounded-sm bg-surface-container-high border border-outline-variant text-on-surface hover:bg-surface-container-highest transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bar_chart</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Ver reporte de tiempos</span>
+          </a>
+        </div>
+
+        <!-- Top KPI Cards -->
+        <section aria-label="Indicadores clave" class="grid grid-cols-4 gap-lg items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-sm h-full">
+            <header class="flex items-center justify-between gap-sm">
+              <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Horas registradas hoy</h2>
+              <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">schedule</span>
+            </header>
+            <div class="flex items-center justify-between gap-sm">
+              <p class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">05:24 h</p>
+              <span class="font-label text-label-sm text-success tabular-nums" data-design-text-token="label-sm">Meta 6.5 h</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-sm h-full">
+            <header class="flex items-center justify-between gap-sm">
+              <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Tareas activas</h2>
+              <span class="material-symbols-outlined text-[18px] text-accent" aria-hidden="true">checklist</span>
+            </header>
+            <div class="flex items-center justify-between gap-sm">
+              <p class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">7</p>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">4 clientes</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-sm h-full">
+            <header class="flex items-center justify-between gap-sm">
+              <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Renovaciones (30 días)</h2>
+              <span class="material-symbols-outlined text-[18px] text-warning" aria-hidden="true">dns</span>
+            </header>
+            <div class="flex items-center justify-between gap-sm">
+              <p class="font-display text-display-md text-on-surface tabular-nums" data-design-text-token="display-md">4</p>
+              <span class="font-label text-label-sm text-danger tabular-nums" data-design-text-token="label-sm">1 vencida</span>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container border border-outline-variant rounded p-lg flex flex-col justify-between gap-sm h-full">
+            <header class="flex items-center justify-between gap-sm">
+              <h2 class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Desviación promedio</h2>
+              <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">trending_up</span>
+            </header>
+            <div class="flex items-center justify-between gap-sm">
+              <p class="font-display text-display-md text-warning tabular-nums" data-design-text-token="display-md">+12%</p>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">Est. vs Real</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- Main 2-Column Section -->
+        <div class="grid grid-cols-12 gap-xl items-start">
+          <!-- Left: Tareas del día -->
+          <section class="col-span-7 bg-surface-container border border-outline-variant rounded flex flex-col">
+            <header class="px-lg py-md border-b border-outline-variant flex items-center justify-between">
+              <div class="flex items-center gap-sm">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Tareas del día</h2>
+                <span class="px-sm py-xs rounded-full bg-surface-container-highest text-on-surface-variant font-label text-label-sm tabular-nums" data-design-text-token="label-sm">5</span>
+              </div>
+              <a href="../tareas-tiempos/TareasYTiempos.html" class="font-label text-label-md text-accent-text hover:underline" data-design-text-token="label-md">Ver todas</a>
+            </header>
+
+            <div class="divide-y divide-outline-variant">
+              <!-- Active Task -->
+              <div class="px-lg py-md flex items-center justify-between gap-md bg-surface-container-high">
+                <div class="flex items-center gap-md min-w-0">
+                  <button type="button" aria-label="Pausar tarea Optimización LCP" class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">pause</span>
+                  </button>
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Optimización LCP y precarga de fuentes</span>
+                    <div class="flex items-center gap-sm">
+                      <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Café Bruma</span>
+                      <span class="px-sm rounded-xs bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">WordPress</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-md shrink-0 tabular-nums">
+                  <span class="font-mono text-mono-sm text-success" data-design-text-token="mono-sm">01:42:18</span>
+                  <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">/ 02:00 h</span>
+                </div>
+              </div>
+
+              <!-- Task 2 -->
+              <div class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex items-center gap-md min-w-0">
+                  <button type="button" aria-label="Iniciar tarea" class="w-8 h-8 rounded-sm bg-surface-container-highest border border-outline-variant text-on-surface hover:border-accent flex items-center justify-center shrink-0 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                  </button>
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Configurar eventos GA4 y píxel de conversión</span>
+                    <div class="flex items-center gap-sm">
+                      <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Studio Nómada</span>
+                      <span class="px-sm rounded-xs bg-surface-container-highest text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">SEO/Analytics</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-md shrink-0 tabular-nums">
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">00:45:00</span>
+                  <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">/ 01:30 h</span>
+                </div>
+              </div>
+
+              <!-- Task 3 -->
+              <div class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex items-center gap-md min-w-0">
+                  <button type="button" aria-label="Iniciar tarea" class="w-8 h-8 rounded-sm bg-surface-container-highest border border-outline-variant text-on-surface hover:border-accent flex items-center justify-center shrink-0 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                  </button>
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Actualizar pasarela Stripe en checkout</span>
+                    <div class="flex items-center gap-sm">
+                      <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Bodega Roble</span>
+                      <span class="px-sm rounded-xs bg-surface-container-highest text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Soporte</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-md shrink-0 tabular-nums">
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">00:00:00</span>
+                  <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">/ 01:00 h</span>
+                </div>
+              </div>
+
+              <!-- Task 4 -->
+              <div class="px-lg py-md flex items-center justify-between gap-md hover:bg-surface-container-high transition-colors duration-state-change">
+                <div class="flex items-center gap-md min-w-0">
+                  <button type="button" aria-label="Iniciar tarea" class="w-8 h-8 rounded-sm bg-surface-container-highest border border-outline-variant text-on-surface hover:border-accent flex items-center justify-center shrink-0 cursor-pointer">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+                  </button>
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Maquetación sección de casos clínicos</span>
+                    <div class="flex items-center gap-sm">
+                      <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Clínica Veranda</span>
+                      <span class="px-sm rounded-xs bg-surface-container-highest text-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Maquetación</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-md shrink-0 tabular-nums">
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">02:57:00</span>
+                  <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">/ 03:00 h</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Right: Radar de renovaciones + Próximas videollamadas -->
+          <div class="col-span-5 flex flex-col gap-lg">
+            <!-- Radar de renovaciones -->
+            <section class="bg-surface-container border border-outline-variant rounded flex flex-col">
+              <header class="px-lg py-md border-b border-outline-variant flex items-center justify-between">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Radar de renovaciones</h2>
+                <a href="../calendario/CalendarioRenovaciones.html" class="font-label text-label-md text-accent-text hover:underline" data-design-text-token="label-md">Calendario</a>
+              </header>
+              <div class="divide-y divide-outline-variant">
+                <div class="px-lg py-md flex items-center justify-between gap-sm">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">clinicaveranda.com · Hosting VPS</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Clínica Veranda · Cloudflare / Hetzner</span>
+                  </div>
+                  <div class="flex flex-col items-end gap-xs shrink-0 tabular-nums">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">$145 USD</span>
+                    <span class="px-sm rounded-full bg-danger-container text-on-danger-container font-label text-label-sm" data-design-text-token="label-sm">Vencido -2d</span>
+                  </div>
+                </div>
+
+                <div class="px-lg py-md flex items-center justify-between gap-sm">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">studionomada.mx · Dominio</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Studio Nómada · NIC México</span>
+                  </div>
+                  <div class="flex flex-col items-end gap-xs shrink-0 tabular-nums">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">$38 USD</span>
+                    <span class="px-sm rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">En 6 días</span>
+                  </div>
+                </div>
+
+                <div class="px-lg py-md flex items-center justify-between gap-sm">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">bodegaroble.es · Hosting + SSL</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Bodega Roble · Raiola Networks</span>
+                  </div>
+                  <div class="flex flex-col items-end gap-xs shrink-0 tabular-nums">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">$210 USD</span>
+                    <span class="px-sm rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">En 11 días</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Próximas videollamadas -->
+            <section class="bg-surface-container border border-outline-variant rounded flex flex-col">
+              <header class="px-lg py-md border-b border-outline-variant flex items-center justify-between">
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Próximas videollamadas</h2>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">videocam</span>
+              </header>
+              <div class="divide-y divide-outline-variant">
+                <div class="px-lg py-md flex items-center justify-between gap-md">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Revisión mensual de métricas</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Café Bruma · Google Meet</span>
+                  </div>
+                  <div class="flex flex-col items-end gap-xs shrink-0 tabular-nums">
+                    <span class="font-label text-label-md text-accent-text" data-design-text-token="label-md">Hoy, 16:30</span>
+                    <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">30 min</span>
+                  </div>
+                </div>
+                <div class="px-lg py-md flex items-center justify-between gap-md">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-title text-title-sm text-on-surface" data-design-text-token="title-sm">Kickoff rediseño catálogo B2B</span>
+                    <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Bodega Roble · Zoom</span>
+                  </div>
+                  <div class="flex flex-col items-end gap-xs shrink-0 tabular-nums">
+                    <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">31 Dic, 11:00</span>
+                    <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">45 min</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

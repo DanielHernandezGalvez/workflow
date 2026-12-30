@@ -1,0 +1,79 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+---
+<AppLayout title="Inicio operativo" current="dashboard">
+  <div class="flex items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-[22px] font-semibold">Inicio operativo</h1>
+      <p class="text-[13px] text-on-surface-variant">Resumen de ejecución y renovaciones</p>
+    </div>
+    <a href="/tareas" class="px-3 py-2 rounded bg-surface-container-high border border-outline-variant text-[12px]">Reporte de tiempos</a>
+  </div>
+  <section id="kpis" class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6"></section>
+  <div class="grid xl:grid-cols-2 gap-4">
+    <section class="bg-surface-container border border-outline-variant rounded p-4">
+      <h2 class="text-[15px] font-semibold mb-3">Tareas del día</h2>
+      <div id="task-list" class="flex flex-col gap-2"></div>
+    </section>
+    <div class="flex flex-col gap-4">
+      <section class="bg-surface-container border border-outline-variant rounded p-4">
+        <h2 class="text-[15px] font-semibold mb-3">Radar de renovaciones</h2>
+        <div id="renewal-list" class="flex flex-col gap-2"></div>
+      </section>
+      <section class="bg-surface-container border border-outline-variant rounded p-4">
+        <h2 class="text-[15px] font-semibold mb-3">Videollamadas</h2>
+        <div id="call-list" class="flex flex-col gap-2"></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    import { api, formatHours, toast } from '../scripts/api.js';
+
+    const { data } = await api('/dashboard');
+    document.getElementById('kpis').innerHTML = `
+      <article class="bg-surface-container border border-outline-variant rounded p-4"><p class="text-[12px] text-on-surface-variant">Horas hoy</p><p class="text-[28px] font-semibold tabular-nums">${data.hours_today} h</p><p class="text-[12px] text-success">Meta ${data.daily_goal_hours} h</p></article>
+      <article class="bg-surface-container border border-outline-variant rounded p-4"><p class="text-[12px] text-on-surface-variant">Tareas activas</p><p class="text-[28px] font-semibold tabular-nums">${data.active_tasks}</p><p class="text-[12px] text-on-surface-variant">${data.active_clients} clientes</p></article>
+      <article class="bg-surface-container border border-outline-variant rounded p-4"><p class="text-[12px] text-on-surface-variant">Renovaciones (30d)</p><p class="text-[28px] font-semibold tabular-nums">${data.renewals_30}</p><p class="text-[12px] text-danger">${data.renewals_overdue} vencida</p></article>
+      <article class="bg-surface-container border border-outline-variant rounded p-4"><p class="text-[12px] text-on-surface-variant">Desviación prom.</p><p class="text-[28px] font-semibold tabular-nums text-warning">${data.deviation_percent}%</p><p class="text-[12px] text-on-surface-variant">Est. vs Real</p></article>
+    `;
+
+    document.getElementById('task-list').innerHTML = data.tasks.map((task) => `
+      <div class="flex items-center justify-between gap-3 py-2 border-b border-outline-variant">
+        <div>
+          <p class="text-[13px] font-semibold">${task.title}</p>
+          <p class="text-[12px] text-on-surface-variant">${task.company || task.client_name} · ${task.category_name || 'Sin categoría'}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[12px] tabular-nums">${formatHours(task.real_seconds)} / ${formatHours((task.estimated_minutes || 0) * 60)}</span>
+          <button data-start="${task.id}" class="px-2 py-1 rounded bg-surface-container-highest border border-outline-variant text-[12px]" type="button">Play</button>
+        </div>
+      </div>
+    `).join('') || '<p class="text-on-surface-variant text-sm">Sin tareas activas</p>';
+
+    document.getElementById('renewal-list').innerHTML = data.renewals.filter((item) => item.kind !== 'call').map((item) => `
+      <div class="flex items-center justify-between py-2 border-b border-outline-variant">
+        <div><p class="text-[13px] font-semibold">${item.primary_domain || item.title}</p><p class="text-[12px] text-on-surface-variant">${item.title}</p></div>
+        <span class="text-[12px] tabular-nums">${item.amount ? '$' + item.amount + ' ' + item.currency : item.due_at}</span>
+      </div>
+    `).join('') || '<p class="text-on-surface-variant text-sm">Sin renovaciones</p>';
+
+    document.getElementById('call-list').innerHTML = data.calls.map((item) => `
+      <div class="flex items-center justify-between py-2 border-b border-outline-variant">
+        <div><p class="text-[13px] font-semibold">${item.title}</p><p class="text-[12px] text-on-surface-variant">${item.company || ''}</p></div>
+        <span class="text-[12px] text-accent-text tabular-nums">${item.due_at}</span>
+      </div>
+    `).join('') || '<p class="text-on-surface-variant text-sm">Sin llamadas</p>';
+
+    document.querySelectorAll('[data-start]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        try {
+          await api('/time/start', { method: 'POST', body: { task_id: Number(button.dataset.start) } });
+          toast('Cronómetro iniciado');
+          location.reload();
+        } catch (error) {
+          toast(error.message, false);
+        }
+      });
+    });
+  </script>
+</AppLayout>

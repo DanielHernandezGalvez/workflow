@@ -1,0 +1,42 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+---
+<AppLayout title="Ideas y Notas" current="ideas">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-[22px] font-semibold">Ideas y Notas (R&D)</h1>
+      <p class="text-[13px] text-on-surface-variant">Bandeja personal independiente de clientes.</p>
+    </div>
+  </div>
+  <form id="note-form" class="grid gap-2 mb-4 bg-surface-container border border-outline-variant rounded p-4">
+    <input name="title" placeholder="Título" class="px-3 py-2 rounded bg-surface border border-outline-variant" required />
+    <textarea name="body" placeholder="Nota" class="px-3 py-2 rounded bg-surface border border-outline-variant"></textarea>
+    <input name="tags" placeholder="#devops" class="px-3 py-2 rounded bg-surface border border-outline-variant" />
+    <button class="px-3 py-2 rounded bg-primary text-white text-[13px] w-fit" type="submit">Capturar nota</button>
+  </form>
+  <div id="notes" class="grid md:grid-cols-2 gap-4"></div>
+  <script>
+    import { api, toast } from '../scripts/api.js';
+    async function load() {
+      const { data } = await api('/notes');
+      document.getElementById('notes').innerHTML = data.map((note) => `
+        <article class="bg-surface-container border border-outline-variant rounded p-4">
+          <p class="text-[12px] text-accent-text">${note.status}</p>
+          <h2 class="font-semibold mt-1">${note.title}</h2>
+          <p class="text-[13px] text-on-surface-variant mt-2">${note.body || ''}</p>
+          <p class="text-[12px] mt-2">${note.tags || ''}</p>
+        </article>
+      `).join('');
+    }
+    document.getElementById('note-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try {
+        await api('/notes', { method: 'POST', body: Object.fromEntries(new FormData(event.target)) });
+        event.target.reset();
+        toast('Nota guardada');
+        load();
+      } catch (error) { toast(error.message, false); }
+    });
+    await load();
+  </script>
+</AppLayout>

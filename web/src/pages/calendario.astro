@@ -1,0 +1,56 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+---
+<AppLayout title="Calendario" current="calendario">
+  <div class="flex items-center justify-between mb-6">
+    <h1 id="month-label" class="text-[22px] font-semibold"></h1>
+    <button id="new-event" class="px-3 py-2 rounded bg-primary text-white text-[13px]" type="button">+ Evento</button>
+  </div>
+  <div class="grid xl:grid-cols-[1fr_280px] gap-4">
+    <div id="calendar" class="grid grid-cols-7 gap-1"></div>
+    <aside class="bg-surface-container border border-outline-variant rounded p-4">
+      <h2 class="font-semibold mb-3">Eventos del mes</h2>
+      <div id="day-events" class="flex flex-col gap-2 text-[13px]"></div>
+    </aside>
+  </div>
+  <script>
+    import { api, toast } from '../scripts/api.js';
+    const now = new Date();
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    document.getElementById('month-label').textContent = now.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+    const events = (await api('/events?month=' + month)).data;
+    const first = new Date(now.getFullYear(), now.getMonth(), 1);
+    const startPad = (first.getDay() + 6) % 7;
+    const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < startPad; i++) cells.push('<div></div>');
+    for (let day = 1; day <= days; day++) {
+      const key = `${month}-${String(day).padStart(2, '0')}`;
+      const dayEvents = events.filter((event) => String(event.due_at).startsWith(key));
+      cells.push(`<div class="min-h-20 bg-surface-container border border-outline-variant rounded p-2"><p class="text-[12px] tabular-nums">${day}</p>${dayEvents.map((event) => `<p class="text-[11px] truncate">${event.title}</p>`).join('')}</div>`);
+    }
+    document.getElementById('calendar').innerHTML = cells.join('');
+    document.getElementById('day-events').innerHTML = events.map((event) => `
+      <div class="border-b border-outline-variant pb-2">
+        <p class="font-semibold">${event.title}</p>
+        <p class="text-on-surface-variant">${event.kind} · ${event.due_at}</p>
+        <button data-resolve="${event.id}" class="text-[12px] text-accent" type="button">Marcar resuelto</button>
+      </div>
+    `).join('') || '<p class="text-on-surface-variant">Sin eventos</p>';
+    document.querySelectorAll('[data-resolve]').forEach((button) => button.addEventListener('click', async () => {
+      await api('/events/' + button.dataset.resolve, { method: 'PATCH', body: { is_resolved: true } });
+      toast('Evento resuelto');
+      location.reload();
+    }));
+    document.getElementById('new-event').addEventListener('click', async () => {
+      const title = prompt('Título');
+      const due = prompt('Fecha y hora AAAA-MM-DD HH:MM:SS');
+      const kind = prompt('Tipo: domain, hosting, call o billing', 'domain');
+      if (!title || !due || !kind) return;
+      try {
+        await api('/events', { method: 'POST', body: { title, due_at: due, kind } });
+        location.reload();
+      } catch (error) { toast(error.message, false); }
+    });
+  </script>
+</AppLayout>

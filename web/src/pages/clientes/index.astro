@@ -1,0 +1,89 @@
+---
+import AppLayout from '../../layouts/AppLayout.astro';
+---
+<AppLayout title="Clientes" current="clientes">
+  <div class="flex items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-[22px] font-semibold">Clientes</h1>
+      <p class="text-[13px] text-on-surface-variant">Directorio de cuentas, horas mensuales y renovaciones.</p>
+    </div>
+    <button id="new-client" class="px-3 py-2 rounded bg-primary text-white text-[13px]" type="button">+ Nuevo cliente</button>
+  </div>
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div id="filters" class="flex gap-1 bg-surface-container border border-outline-variant rounded p-1 text-[12px]"></div>
+    <input id="client-q" class="bg-surface-container border border-outline-variant rounded px-3 py-2 text-[13px]" placeholder="Empresa o dominio..." />
+  </div>
+  <div class="overflow-x-auto rounded bg-surface-container border border-outline-variant">
+    <table class="w-full text-left">
+      <thead class="bg-surface-container-low text-[12px] text-on-surface-variant">
+        <tr>
+          <th class="px-4 py-3">Cliente</th><th class="px-4 py-3">Dominio</th><th class="px-4 py-3">Estado</th>
+          <th class="px-4 py-3">Servicio</th><th class="px-4 py-3">Horas (Mes)</th><th class="px-4 py-3">Renovación</th>
+        </tr>
+      </thead>
+      <tbody id="client-rows"></tbody>
+    </table>
+  </div>
+  <dialog id="client-dialog" class="bg-surface-container text-on-surface border border-outline-variant rounded p-4 w-[min(420px,92vw)]">
+    <form id="client-form" class="flex flex-col gap-3">
+      <h2 class="font-semibold">Nuevo cliente</h2>
+      <input name="name" placeholder="Contacto" class="px-3 py-2 rounded bg-surface border border-outline-variant" required />
+      <input name="company" placeholder="Empresa" class="px-3 py-2 rounded bg-surface border border-outline-variant" />
+      <input name="primary_domain" placeholder="Dominio" class="px-3 py-2 rounded bg-surface border border-outline-variant" />
+      <input name="service" placeholder="Servicio" class="px-3 py-2 rounded bg-surface border border-outline-variant" />
+      <input name="monthly_hours" type="number" step="0.5" placeholder="Horas mensuales" class="px-3 py-2 rounded bg-surface border border-outline-variant" />
+      <div class="flex justify-end gap-2">
+        <button type="button" id="close-dialog" class="px-3 py-2">Cancelar</button>
+        <button class="px-3 py-2 rounded bg-primary text-white" type="submit">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    import { api, toast } from '../../scripts/api.js';
+
+    const statuses = ['', 'activo', 'mantenimiento', 'pausa', 'archivado'];
+    let current = '';
+
+    async function load() {
+      const q = document.getElementById('client-q').value;
+      const params = new URLSearchParams();
+      if (current) params.set('status', current);
+      if (q) params.set('q', q);
+      const { data } = await api('/clients?' + params.toString());
+      document.getElementById('filters').innerHTML = statuses.map((status) => `
+        <button data-status="${status}" class="px-3 py-1 rounded ${current === status ? 'bg-surface-container-highest' : ''}" type="button">${status || 'Todos'} ${status === '' ? '(' + data.length + ')' : ''}</button>
+      `).join('');
+      document.querySelectorAll('[data-status]').forEach((button) => button.addEventListener('click', () => {
+        current = button.dataset.status;
+        load();
+      }));
+      document.getElementById('client-rows').innerHTML = data.map((client) => `
+        <tr class="border-t border-outline-variant hover:bg-surface-container-high">
+          <td class="px-4 py-3"><a class="font-semibold hover:text-accent" href="/cliente?id=${client.id}">${client.company || client.name}</a></td>
+          <td class="px-4 py-3 font-mono text-[12px] text-on-surface-variant">${client.primary_domain || '—'}</td>
+          <td class="px-4 py-3 text-[12px]">${client.status}</td>
+          <td class="px-4 py-3 text-[13px] text-on-surface-variant">${client.service || '—'}</td>
+          <td class="px-4 py-3 tabular-nums">${Number(client.hours_used || 0).toFixed(1)} / ${client.monthly_hours || '—'} h</td>
+          <td class="px-4 py-3 text-[13px]">${client.next_renewal || '—'}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('client-q').addEventListener('input', load);
+    document.getElementById('new-client').addEventListener('click', () => document.getElementById('client-dialog').showModal());
+    document.getElementById('close-dialog').addEventListener('click', () => document.getElementById('client-dialog').close());
+    document.getElementById('client-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      try {
+        await api('/clients', { method: 'POST', body: Object.fromEntries(new FormData(event.target)) });
+        toast('Cliente creado');
+        event.target.reset();
+        document.getElementById('client-dialog').close();
+        load();
+      } catch (error) {
+        toast(error.message, false);
+      }
+    });
+    await load();
+  </script>
+</AppLayout>

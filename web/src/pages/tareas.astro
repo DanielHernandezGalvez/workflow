@@ -1,0 +1,53 @@
+---
+import AppLayout from '../layouts/AppLayout.astro';
+---
+<AppLayout title="Tareas y Tiempos" current="tareas">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-[22px] font-semibold">Tareas y Tiempos</h1>
+      <p class="text-[13px] text-on-surface-variant">Control de ejecución y desviación por categoría.</p>
+    </div>
+  </div>
+  <section id="estimates" class="bg-surface-container border border-outline-variant rounded p-4 mb-4"></section>
+  <div class="grid xl:grid-cols-2 gap-4">
+    <section class="bg-surface-container border border-outline-variant rounded p-4">
+      <h2 class="font-semibold mb-3">Lista de tareas</h2>
+      <div id="tasks"></div>
+    </section>
+    <section class="bg-surface-container border border-outline-variant rounded p-4">
+      <h2 class="font-semibold mb-3">Registro de tiempos</h2>
+      <div id="entries"></div>
+    </section>
+  </div>
+  <script>
+    import { api, formatHours, toast } from '../scripts/api.js';
+    const estimates = (await api('/reports/estimates')).data;
+    document.getElementById('estimates').innerHTML = '<h2 class="font-semibold mb-3">Reporte de estimaciones</h2>' + estimates.map((row) => `
+      <div class="mb-3">
+        <div class="flex justify-between text-[12px]"><span>${row.category}</span><span class="tabular-nums">${Number(row.real_minutes).toFixed(1)} / ${Number(row.estimated_minutes).toFixed(1)} min (${row.deviation ?? 0}%)</span></div>
+        <div class="h-1.5 bg-surface-container-highest rounded mt-1"><div class="h-full bg-accent rounded" style="width:${Math.min(100, (row.real_minutes / Math.max(row.estimated_minutes, 1)) * 100)}%"></div></div>
+      </div>
+    `).join('');
+
+    const tasks = (await api('/tasks')).data;
+    document.getElementById('tasks').innerHTML = tasks.map((task) => `
+      <div class="flex items-center justify-between py-2 border-b border-outline-variant">
+        <div><p class="text-[13px] font-semibold">${task.title}</p><p class="text-[12px] text-on-surface-variant">${task.company || ''} · ${task.status}</p></div>
+        <button data-start="${task.id}" class="px-2 py-1 rounded border border-outline-variant text-[12px]" type="button">Play</button>
+      </div>
+    `).join('');
+
+    const entries = (await api('/time/entries')).data;
+    document.getElementById('entries').innerHTML = entries.map((entry) => `
+      <div class="flex items-center justify-between py-2 border-b border-outline-variant text-[13px]">
+        <div><p>${entry.task_title}</p><p class="text-[12px] text-on-surface-variant">${entry.started_at} → ${entry.ended_at}</p></div>
+        <span class="font-mono tabular-nums">${formatHours(entry.duration_seconds)}</span>
+      </div>
+    `).join('') || '<p class="text-on-surface-variant text-sm">Sin bloques cerrados</p>';
+
+    document.querySelectorAll('[data-start]').forEach((button) => button.addEventListener('click', async () => {
+      try { await api('/time/start', { method: 'POST', body: { task_id: Number(button.dataset.start) } }); toast('Cronómetro iniciado'); }
+      catch (error) { toast(error.message, false); }
+    }));
+  </script>
+</AppLayout>

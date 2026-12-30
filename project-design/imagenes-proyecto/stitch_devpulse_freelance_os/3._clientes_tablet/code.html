@@ -1,0 +1,336 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes (Tablet) — DevOps Studio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#6366F1',
+        'accent-text': '#8083FF',
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#2F2EBE',
+        'on-primary-container': '#E1E0FF',
+        'surface': '#0D0E12',
+        'surface-container-low': '#12131A',
+        'surface-container': '#15171E',
+        'surface-container-high': '#1C1F29',
+        'surface-container-highest': '#262934',
+        'on-surface': '#F0F0FA',
+        'on-surface-variant': '#AAAAB4',
+        'outline': '#8F9099',
+        'outline-variant': '#262934',
+        'success': '#21C45D',
+        'on-success': '#002109',
+        'success-container': '#003915',
+        'on-success-container': '#6BFF8F',
+        'warning': '#EE9800',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'danger': '#FF5451',
+        'on-danger': '#410004',
+        'danger-container': '#68000A',
+        'on-danger-container': '#FFB3AD',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'section': '40px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Collapsed Icon-Rail Sidebar for Landscape Tablet -->
+    <aside class="w-[68px] shrink-0 bg-surface-container-low border-r border-outline-variant min-h-[1024px] flex flex-col items-center justify-between py-md px-sm" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col items-center gap-lg">
+        <button type="button" aria-label="Expandir barra lateral" class="w-10 h-10 rounded-sm bg-surface-container-high border border-outline-variant flex items-center justify-center text-accent hover:bg-surface-container-highest cursor-pointer">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">terminal</span>
+        </button>
+
+        <nav aria-label="Navegación principal" class="flex flex-col items-center gap-sm">
+          <a href="../tablet-dashboard/DashboardOperativoTablet.html" aria-label="Dashboard" class="w-10 h-10 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">space_dashboard</span>
+          </a>
+          <a href="../tablet-clientes/ClientesDirectorioTablet.html" aria-current="page" aria-label="Clientes" class="w-10 h-10 rounded-sm bg-surface-container-high text-accent border border-outline-variant flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+          </a>
+          <a href="../tablet-tareas-tiempos/TareasYTiemposTablet.html" aria-label="Tareas y Tiempos" class="w-10 h-10 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">timer</span>
+          </a>
+          <a href="../tablet-calendario/CalendarioRenovacionesTablet.html" aria-label="Calendario" class="w-10 h-10 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">calendar_month</span>
+          </a>
+          <a href="../tablet-ideas-notas/IdeasYNotasTablet.html" aria-label="Ideas y Notas" class="w-10 h-10 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+          </a>
+          <a href="../tablet-ajustes/AjustesYSeguridadTablet.html" aria-label="Ajustes" class="w-10 h-10 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container flex items-center justify-center transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col items-center gap-sm pt-md border-t border-outline-variant w-full">
+        <span class="w-2 h-2 rounded-full bg-success" aria-label="Respaldo al día"></span>
+        <a href="../tablet-login/LoginBloqueoSesionTablet.html" aria-label="Bloquear sesión" class="w-10 h-10 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lock</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Persistent Top Bar -->
+      <header class="h-14 px-lg border-b border-outline-variant bg-surface-container-low flex items-center justify-between gap-md shrink-0">
+        <div class="flex items-center gap-sm w-64 bg-surface border border-outline-variant rounded-sm px-md py-xs">
+          <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">search</span>
+          <input type="search" placeholder="Buscar..." class="w-full bg-transparent border-none p-0 text-on-surface placeholder-outline font-body text-body-md focus:ring-0 focus:outline-none">
+          <kbd class="font-mono text-mono-sm text-outline bg-surface-container-high px-xs rounded-xs border border-outline-variant shrink-0">Ctrl+K</kbd>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <div class="flex items-center gap-sm px-md py-xs rounded-sm bg-surface-container-high border border-outline-variant">
+            <span class="w-2 h-2 rounded-full bg-success shrink-0" aria-hidden="true"></span>
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Optimización LCP</span>
+            <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">· Café Bruma</span>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums pl-xs border-l border-outline-variant" data-design-text-token="mono-sm">01:42:18</span>
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Pausar cronómetro" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface hover:bg-surface-container-highest cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">pause</span>
+              </button>
+              <button type="button" aria-label="Detener cronómetro" class="p-xs rounded-xs text-danger hover:bg-danger-container cursor-pointer">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">stop</span>
+              </button>
+            </div>
+          </div>
+
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-xs px-md py-xs rounded-sm bg-primary text-on-primary hover:bg-accent transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-md" data-design-text-token="label-md">Nueva idea</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 p-lg flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Clientes</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Directorio de cuentas, horas mensuales y renovaciones.</p>
+          </div>
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-sm px-md py-sm rounded-sm bg-primary text-on-primary hover:bg-accent transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Nuevo cliente</span>
+          </button>
+        </div>
+
+        <!-- Filters & Search Bar -->
+        <div class="flex items-center justify-between gap-md">
+          <div class="flex items-center gap-xs bg-surface-container border border-outline-variant rounded-sm p-xs">
+            <button type="button" class="px-md py-xs rounded-xs bg-surface-container-highest text-on-surface font-label text-label-sm cursor-pointer">Todos (6)</button>
+            <button type="button" class="px-md py-xs rounded-xs text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer">Activo</button>
+            <button type="button" class="px-md py-xs rounded-xs text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer">Mantenimiento</button>
+            <button type="button" class="px-md py-xs rounded-xs text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer">En pausa</button>
+            <button type="button" class="px-md py-xs rounded-xs text-on-surface-variant hover:text-on-surface font-label text-label-sm cursor-pointer">Archivado</button>
+          </div>
+
+          <div class="flex items-center gap-sm w-60 bg-surface-container border border-outline-variant rounded-sm px-md py-xs">
+            <span class="material-symbols-outlined text-[16px] text-outline" aria-hidden="true">search</span>
+            <input type="search" placeholder="Empresa o dominio..." class="w-full bg-transparent border-none p-0 text-on-surface placeholder-outline font-body text-body-md focus:ring-0 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- Clients Table -->
+        <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded bg-surface-container border border-outline-variant">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low">
+                <th scope="col" class="px-md py-md"><span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Cliente</span></th>
+                <th scope="col" class="px-md py-md"><span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Dominio</span></th>
+                <th scope="col" class="px-md py-md"><span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Estado</span></th>
+                <th scope="col" class="px-md py-md"><span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Servicio</span></th>
+                <th scope="col" class="px-md py-md"><span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Horas (Mes)</span></th>
+                <th scope="col" class="px-md py-md"><span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Renovación</span></th>
+                <th scope="col" class="px-md py-md text-right"><span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" class="font-title text-title-sm text-on-surface hover:text-accent-text" data-design-text-token="title-sm">Café Bruma</a>
+                </td>
+                <td class="px-md py-md"><span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">cafebruma.mx</span></td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Activo</span>
+                </td>
+                <td class="px-md py-md"><span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Mantenimiento WP</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">12.5 / 15 h</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">12 Ene 2027</span></td>
+                <td class="px-md py-md text-right">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" aria-label="Abrir bóveda y ficha" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">key</span>
+                  </a>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" class="font-title text-title-sm text-on-surface hover:text-accent-text" data-design-text-token="title-sm">Studio Nómada</a>
+                </td>
+                <td class="px-md py-md"><span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">studionomada.mx</span></td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Activo</span>
+                </td>
+                <td class="px-md py-md"><span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Sitio + SEO</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">18.0 / 20 h</span></td>
+                <td class="px-md py-md tabular-nums"><span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">04 Ene (6d)</span></td>
+                <td class="px-md py-md text-right">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" aria-label="Abrir bóveda y ficha" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">key</span>
+                  </a>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" class="font-title text-title-sm text-on-surface hover:text-accent-text" data-design-text-token="title-sm">Clínica Veranda</a>
+                </td>
+                <td class="px-md py-md"><span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">clinicaveranda.com</span></td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-primary-container text-on-primary-container font-label text-label-sm" data-design-text-token="label-sm">Mantenimiento</span>
+                </td>
+                <td class="px-md py-md"><span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Soporte WP</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">6.5 / 10 h</span></td>
+                <td class="px-md py-md tabular-nums"><span class="px-sm py-xs rounded-full bg-danger-container text-on-danger-container font-label text-label-sm" data-design-text-token="label-sm">27 Dic (Vencido)</span></td>
+                <td class="px-md py-md text-right">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" aria-label="Abrir bóveda y ficha" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">key</span>
+                  </a>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" class="font-title text-title-sm text-on-surface hover:text-accent-text" data-design-text-token="title-sm">Bodega Roble</a>
+                </td>
+                <td class="px-md py-md"><span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">bodegaroble.es</span></td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">Activo</span>
+                </td>
+                <td class="px-md py-md"><span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">WooCommerce</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">14.0 / 16 h</span></td>
+                <td class="px-md py-md tabular-nums"><span class="px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">09 Ene (11d)</span></td>
+                <td class="px-md py-md text-right">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" aria-label="Abrir bóveda y ficha" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">key</span>
+                  </a>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" class="font-title text-title-sm text-on-surface hover:text-accent-text" data-design-text-token="title-sm">Tectónica Lab</a>
+                </td>
+                <td class="px-md py-md"><span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">tectonicalab.io</span></td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-warning-container text-on-warning-container font-label text-label-sm" data-design-text-token="label-sm">En pausa</span>
+                </td>
+                <td class="px-md py-md"><span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Landing Next.js</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">4.0 / 8 h</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">19 Feb 2027</span></td>
+                <td class="px-md py-md text-right">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" aria-label="Abrir bóveda y ficha" class="p-xs rounded-xs text-on-surface-variant hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">key</span>
+                  </a>
+                </td>
+              </tr>
+
+              <tr class="hover:bg-surface-container-high transition-colors duration-state-change">
+                <td class="px-md py-md">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" class="font-title text-title-sm text-on-surface-variant hover:text-accent-text" data-design-text-token="title-sm">Editorial Brújula</a>
+                </td>
+                <td class="px-md py-md"><span class="font-mono text-mono-sm text-outline" data-design-text-token="mono-sm">brujula.press</span></td>
+                <td class="px-md py-md">
+                  <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-container-highest text-outline font-label text-label-sm" data-design-text-token="label-sm">Archivado</span>
+                </td>
+                <td class="px-md py-md"><span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">Migración</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">20.0 / 20 h</span></td>
+                <td class="px-md py-md tabular-nums"><span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">—</span></td>
+                <td class="px-md py-md text-right">
+                  <a href="../tablet-ficha-cliente/FichaClienteTablet.html" aria-label="Ver detalles" class="p-xs rounded-xs text-outline hover:text-on-surface">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                  </a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
